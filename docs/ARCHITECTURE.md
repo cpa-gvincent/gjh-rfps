@@ -305,4 +305,4 @@ Secrets come only from GitHub Actions secrets (see `docs/OPERATIONS.md#github-ac
 - Migration `0004` adds health, `final_url`, `last_checked`, `fingerprint`, `credential_ref` and related columns to `rfps.sources`. It adds `rfps.upsert_sites`, `rfps.record_source_health` and the view `rfps.v_source_health`.
 - Only **working or redirected** sites are enabled. Bot-walled sites are disabled candidates for a human or browser check, and broken ones are report-only.
 - The daily delta re-checks health and fingerprint (polite, robots-aware) and logs URL/status changes to `change_log`.
-- **One shared credential reference** (`vault:gjh-portals`, identity consult@gjh-inc.com) covers all login sites; secrets are never stored.
+- **One GJH vendor identity, one credential *name* per platform:** `vault:gjh-portals` (consult@gjh-inc.com) is the default for login sites; PlanetBids portals share the vendor login `vault:planetbids-reqsgjh` (reqsgjh@gmail.com) via `portal_identity.platform_credentials`. Secrets and bid PINs are never stored.

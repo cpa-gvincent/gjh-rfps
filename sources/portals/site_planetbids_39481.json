@@ -1,0 +1,74 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_planetbids_39481",
+  "name": "PlanetBids — San Marcos, CA",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://vendors.planetbids.com/portal/39481/bo/bo-search",
+  "generated_by": "scripts/import-planetbids.mjs",
+  "site": {
+    "owner": "San Marcos",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "planetbids registered list"
+    },
+    "platform": "planetbids",
+    "platform_name": "PlanetBids",
+    "original_url": "https://vendors.planetbids.com/portal/39481/bo/bo-search",
+    "kind": "bid_listing",
+    "portal_id": "39481",
+    "access": "login_required",
+    "access_basis": "bid list is public; login needed for documents, addenda and prospective-bidder lists",
+    "registration_required": true,
+    "registration_urls": [
+      "https://vendors.planetbids.com/portal/39481/portal-home"
+    ],
+    "registered": "yes",
+    "has_bid_pin": false,
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "form",
+    "credential_ref": "vault:planetbids-reqsgjh",
+    "login_url": "https://vendors.planetbids.com/portal/39481/portal-home",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://vendors.planetbids.com/portal/39481/bo/bo-search"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": false,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Public bid list health is one polite GET per day. Alerts arrive by email (planetbids parser). Logging in is not enabled until terms are reviewed; the bid PIN is never stored (has_bid_pin is a flag only)."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://vendors.planetbids.com/portal/39481/bo/bo-search",
+    "checked_at": "2026-12-02T20:09:27.133Z",
+    "fingerprint": null
+  }
+}

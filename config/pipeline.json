@@ -142,7 +142,14 @@
   "portal_identity": {
     "email": "consult@gjh-inc.com",
     "credential_ref": "vault:gjh-portals",
-    "policy": "One GJH vendor identity for every portal that needs a login. Each site gets its own genuine vendor registration under this identity; no shared sessions, cookies or tokens; follow each site's terms. Only the NAME of the credential lives in the repo/DB.",
+    "platform_credentials": {
+      "planetbids": {
+        "credential_ref": "vault:planetbids-reqsgjh",
+        "identity_email": "reqsgjh@gmail.com",
+        "note": "ONE PlanetBids vendor login registered on every PlanetBids portal (same login on all). Stored only as the vault name; password and bid-signing PINs are never in the repo, DB, logs or reports."
+      }
+    },
+    "policy": "One GJH vendor identity for every portal that needs a login; a platform whose portals share one vendor login (PlanetBids) has its own credential name under platform_credentials, everything else uses credential_ref. Each site gets its own genuine vendor registration under this identity; no shared sessions, cookies or tokens; follow each site's terms. Only the NAME of the credential lives in the repo/DB.",
     "future_actions_secrets": {
       "secret_names": [
         "PORTAL_LOGIN_USER",

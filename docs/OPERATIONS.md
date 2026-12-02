@@ -107,4 +107,6 @@ The daily delta also re-checks every enabled site in `sources/sites/` (about 115
 - **Limit it:** `--site-limit N`.
 - **Dry run:** a dry run still performs the GETs but writes nothing.
 - **Refresh the directory:** `node scripts/import-site-sheets.mjs` after updating the CSV/TSV sheets in `/workspace/gjh-rfps-arch/site_sheets/`. Then run `npm test`, review `git diff sources/sites`, and apply the regenerated `apply_04_sources.sql`.
-- **Shared portal login:** one credential name for all sites, `vault:gjh-portals`; see `docs/RUNNERS.md`. Nothing for this goes into GitHub secrets yet.
+- **Portal logins:** one credential name per platform under the single GJH vendor identity (`vault:gjh-portals` default, `vault:planetbids-reqsgjh` for PlanetBids); see `docs/RUNNERS.md`. Nothing for this goes into GitHub secrets yet.
+
+- **Refresh the registered PlanetBids portals:** edit `/workspace/gjh-rfps-arch/site_sheets/planetbids_registered.tsv` (name, portal_id, url, registered, has_bid_pin; never passwords/PINs), run `node scripts/import-planetbids.mjs`, `npm test`, then apply the regenerated `apply_06_planetbids.sql`.

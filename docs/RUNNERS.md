@@ -54,10 +54,19 @@ The daily delta (`lib/monitor`) re-checks every enabled site: health, final URL 
 - A fingerprint change is recorded in `rfps.sources.fingerprint_changed_at` and counted in the job summary.
 - Nothing is extracted from these pages yet: that needs a per-platform parser plus a terms review (`terms.automation` stays `unknown`).
 
-### One shared credential for every login site
-`config/pipeline.json → portal_identity` names **one** identity for all portals: `consult@gjh-inc.com`, credential reference `vault:gjh-portals`.
-- Every site that needs a login sets `auth.credential_ref` to exactly that name. The validator fails the build if a site uses any other name.
-- **Only the name is stored** (repo and `rfps.sources.credential_ref`). The password lives only in the Grok Bot vault, or later in the GitHub Actions secrets `PORTAL_LOGIN_USER` / `PORTAL_LOGIN_PASSWORD`, never in git or the DB.
-- **Genuine use:** George registers `consult@gjh-inc.com` as a real vendor on each site that asks for it, with real company details. There are no shared sessions, cookies or tokens and no account sharing across people, and each site's terms are followed.
+### One GJH vendor identity; one credential name per platform
+`config/pipeline.json → portal_identity` is the single GJH vendor identity for every portal that needs a login. Its default credential reference is `vault:gjh-portals` (identity `consult@gjh-inc.com`). A platform whose portals all accept the same vendor login gets its own name under `portal_identity.platform_credentials`:
+
+| platform | credential name | login identity | used by |
+|---|---|---|---|
+| default (all other login sites) | `vault:gjh-portals` | consult@gjh-inc.com | `sources/sites/` (BidNet, Bonfire, OpenGov, DemandStar, ...) |
+| planetbids | `vault:planetbids-reqsgjh` | reqsgjh@gmail.com | the 41 registered portals in `sources/portals/` |
+
+- Every site that needs a login sets `auth.credential_ref` to its platform's name (or the default). The validator (`validateSites`) fails the build for any other name; the SQL constraint `sources_credential_ref_chk` only accepts a `vault:/gh:/n8n:/env:` reference.
+- **Only the name is stored** (repo and `rfps.sources.credential_ref`). Passwords and bid-signing PINs live only in the Grok Bot vault (or later in GitHub Actions secrets), never in git, the DB, logs or reports. Bid PINs are recorded as the boolean `site.has_bid_pin` only.
+- **Genuine use:** each identity is a real vendor registration with real company details on each portal that asks for it. No shared sessions, cookies or tokens, no account sharing across people, and each site's terms are followed.
 - A site is automated beyond the daily health check only after its `terms.automation` is reviewed and set to `allowed`.
-- PlanetBids, for example, is one registration per agency portal. BidNet, Bonfire, OpenGov and DemandStar are one account each.
+- PlanetBids is one registration per agency portal under the same vendor login. BidNet, Bonfire, OpenGov and DemandStar are one account each.
+
+### Registered PlanetBids portals (`scripts/import-planetbids.mjs`)
+`site_sheets/planetbids_registered.tsv` (`name, portal_id, url, registered yes|unknown, has_bid_pin true|false`; **no passwords or PINs**) becomes `sources/portals/site_planetbids_<portalId>.json` plus a delta apply file (`apply_06_planetbids.sql`, no schema change, `registered` / `has_bid_pin` live in `config.site`). Each portal is `platform planetbids`, state CA, `access login_required` (the bid list `bo-search` is public; login is needed for documents, addenda and prospective-bidder lists). The daily check is one polite GET of the public `bo-search` page: PlanetBids is a JS app, so HTTP 200 = working and only health is tracked (no content fingerprint). Ids are deterministic, so re-running or re-applying updates rows in place; portals already known to the database under the same id are updated, never duplicated.

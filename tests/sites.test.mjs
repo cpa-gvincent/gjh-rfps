@@ -74,23 +74,26 @@ test('diffCheck: URL and status changes are logged; fingerprint change is flagge
   assert.deepEqual(diffCheck('s1', undefined, { health: 'working' }).changes, []);
 });
 
-test('generated sites: valid, single shared credential, only working/redirected enabled, no secrets', () => {
+test('generated sites: valid, one credential name per platform, only working/redirected enabled, no secrets', () => {
   assert.ok(R.sites.length > 0, 'run scripts/import-site-sheets.mjs');
   assert.deepEqual(validateRegistry(R), []);
   const ref = R.pipeline.portal_identity.credential_ref; assert.equal(ref, 'vault:gjh-portals');
-  assert.ok(R.sites.every((s) => s.auth.method === 'none' || s.auth.credential_ref === ref));
+  const pbRef = R.pipeline.portal_identity.platform_credentials.planetbids.credential_ref; assert.equal(pbRef, 'vault:planetbids-reqsgjh');
+  assert.ok(R.sites.every((s) => s.auth.method === 'none' || s.auth.credential_ref === (s.site.platform === 'planetbids' ? pbRef : ref)));
   assert.ok(R.sites.filter((s) => s.enabled).every((s) => ['working', 'redirected'].includes(s.monitor.health)));
   assert.ok(R.sites.filter((s) => !s.enabled).every((s) => ['needs_browser_check', 'robots_disallowed'].includes(s.monitor.health)), 'broken sites are report-only');
   assert.ok(R.sites.every((s) => s.fetch.mode === 'page' && s.terms.automation !== 'allowed'));
   const bad = { ...R, sites: [{ ...R.sites[0], auth: { method: 'form', credential_ref: 'vault:other login' } }] };
-  assert.ok(validateSites(bad).some((e) => /single shared credential/.test(e)));
+  assert.ok(validateSites(bad).some((e) => /must use the credential/.test(e)));
+  const pb = R.sites.find((s) => s.site.platform === 'planetbids'); assert.ok(pb);
+  assert.ok(validateSites({ ...R, sites: [{ ...pb, auth: { ...pb.auth, credential_ref: ref } }] }).some((e) => /must use the credential vault:planetbids-reqsgjh/.test(e)), 'PlanetBids portals must use their own credential name');
   assert.ok(validateSites({ ...R, sites: [{ ...R.sites[0], enabled: true, monitor: { health: 'broken' } }] }).some((e) => /only working/.test(e)));
 });
-test('buildSiteSource: login sites use the shared credential_ref; blocked sites disabled; redirect updates url', () => {
+test('buildSiteSource: login sites use the platform credential_ref; blocked sites disabled; redirect updates url', () => {
   const rec = { id: 'site_a_test', name: 'Bids', url: 'https://a.test/bids', canonical: canonicalUrl('https://a.test/bids'), platform: 'planetbids', platform_name: 'PlanetBids', same_host_count: 1, state: 'CA', category: 'Municipal' };
   const id = R.pipeline.portal_identity;
   const ok = buildSiteSource(rec, { health: 'redirected', final_url: 'https://a.test/new', portal_links: [] }, id);
-  assert.equal(ok.url, 'https://a.test/new'); assert.equal(ok.enabled, true); assert.equal(ok.auth.credential_ref, 'vault:gjh-portals'); assert.equal(ok.site.access, 'registration_recommended');
+  assert.equal(ok.url, 'https://a.test/new'); assert.equal(ok.enabled, true); assert.equal(ok.auth.credential_ref, 'vault:planetbids-reqsgjh'); assert.equal(ok.site.access, 'registration_recommended');
   const blocked = buildSiteSource({ ...rec, platform: null, platform_name: 'Agency website' }, { health: 'needs_browser_check' }, id);
   assert.equal(blocked.enabled, false); assert.equal(blocked.auth.method, 'none');
 });
@@ -150,6 +153,20 @@ test('generated sources/sites never include an excluded or duplicate-agency URL'
   const excl = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'config', 'site_exclusions.json'), 'utf8')).excluded;
   assert.ok(excl.length > 0 && excl.every((e) => e.reason && e.url));
   const ids = new Set(R.sites.map((s) => s.id)); for (const e of excl) assert.equal(ids.has(e.id), false, e.id + ' is excluded but still a source');
-  const seen = {}; for (const s of R.sites) { const k = agencyKey(new URL(s.site.original_url).host); (seen[k] ||= []).push(s.id); }
+  const seen = {}; for (const s of R.sites.filter((x) => x.generated_by === 'scripts/import-site-sheets.mjs')) { const k = agencyKey(new URL(s.site.original_url).host); (seen[k] ||= []).push(s.id); }
   for (const [k, v] of Object.entries(seen)) assert.ok(v.length === 1, 'two sources for one agency ' + k + ': ' + v.join(','));
+});
+
+test('registered PlanetBids portals: one credential name, public bid list, flags only (no PINs/passwords), no duplicates', () => {
+  const pb = R.sites.filter((s) => s.generated_by === 'scripts/import-planetbids.mjs');
+  assert.equal(pb.length, 41); assert.equal(new Set(pb.map((s) => s.site.portal_id)).size, 41);
+  for (const s of pb) {
+    assert.equal(s.id, 'site_planetbids_' + s.site.portal_id); assert.equal(s.url, `https://vendors.planetbids.com/portal/${s.site.portal_id}/bo/bo-search`);
+    assert.equal(s.site.platform, 'planetbids'); assert.equal(s.site.jurisdiction.state, 'CA'); assert.equal(s.site.access, 'login_required');
+    assert.equal(s.auth.credential_ref, 'vault:planetbids-reqsgjh'); assert.match(s.auth.login_url, /\/portal\/\d+\/portal-home$/);
+    assert.ok(['yes', 'unknown'].includes(s.site.registered)); assert.equal(typeof s.site.has_bid_pin, 'boolean');
+    assert.ok(!s.enabled || s.monitor.health === 'working');
+  }
+  assert.equal(pb.filter((s) => s.site.has_bid_pin).length, 12); assert.deepEqual(pb.filter((s) => s.site.registered !== 'yes').map((s) => s.site.portal_id).sort(), ['41576', '48397']);
+  assert.ok(!/\bPIN\s*:|password|passwd/i.test(JSON.stringify(pb)), 'no secrets in generated portal sources');
 });
