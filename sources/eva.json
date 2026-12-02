@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "eva",
+  "name": "eVA (Virginia)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "eva",
+  "match": {
+    "senders": [
+      "NoReturn@cgieva.com",
+      "@cgieva.com"
+    ]
+  },
+  "uid": {
+    "prefix": "EVA-"
+  },
+  "url": "https://mvendor.cgieva.com",
+  "inventory": {
+    "dedup_key": "EVA-<rfp_id_lot> (+Round for change detection)",
+    "optimal_intake_method": "Email-alert parsing (digest of linked solicitations with New/Amended flag); public IVDetails page for due date (optional)",
+    "api_verification": "eva.virginia.gov/eva-open-data + data.virginia.gov dataset checked",
+    "credentials_needed": "None for alerts"
+  }
+}

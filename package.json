@@ -1,0 +1,30 @@
+{
+  "name": "@gjh/rfps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GJH RFPs: parameter-centric opportunity pipeline (Licenses + Partner Projects) -> n8n -> Supabase (schema rfps) -> Cloudflare Pages at rfps.gjh-inc.com.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/check-site.mjs && node scripts/scan-secrets.mjs && node --test \"tests/*.test.mjs\"",
+    "test:unit": "node --test \"tests/*.test.mjs\"",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "run:local": "node scripts/run-local.mjs",
+    "run:reseed": "node scripts/run-local.mjs --reseed",
+    "build:n8n": "python3 n8n/build.py",
+    "deploy:n8n:dry": "python3 n8n/build.py && python3 n8n/deploy.py --dry-run",
+    "deploy:n8n": "python3 n8n/build.py && python3 n8n/deploy.py",
+    "export:xlsx": "python3 scripts/export_xlsx.py",
+    "db:seed:dry": "node scripts/seed-supabase.mjs --dry-run",
+    "db:seed": "OPB_STORE=supabase node scripts/seed-supabase.mjs",
+    "db:push": "supabase db push",
+    "serve": "npx --no-install wrangler pages dev site --port 8788",
+    "deploy:pages": "wrangler pages deploy site --project-name gjh-rfps --branch main"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "wrangler": "4.164.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "market_intel_newsletters",
+  "name": "GovTribe / Cleatus / GovDirections / TechBids newsletters",
+  "type": "email_pattern",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "Marketing / market intel",
+  "priority": 4,
+  "intake": "none",
+  "parser": "none",
+  "match": {
+    "senders": [
+      "insights@govtribe.com",
+      "postmaster@mail.cleat.ai",
+      "support@techbids.com"
+    ]
+  },
+  "notes": "Excluded: marketing. Also in config/pipeline.json global_filters.always_drop_senders.",
+  "url": "various",
+  "inventory": {
+    "dedup_key": "n/a",
+    "optimal_intake_method": "EXCLUDE from intake (marketing). Keep as optional market-intel reading",
+    "api_verification": "n/a",
+    "credentials_needed": "None"
+  }
+}

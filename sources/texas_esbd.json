@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "texas_esbd",
+  "name": "Texas ESBD / SmartBuy",
+  "type": "api",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 2,
+  "intake": "none",
+  "parser": "texas_esbd",
+  "request": {
+    "method": "POST",
+    "url": "https://www.txsmartbuy.gov/app/extensions/CPA/CPAMain/1.0.0/services/ESBD.Service.ss",
+    "note": "anonymous JSON search reported; not verified"
+  },
+  "uid": {
+    "template": "TX-{solicitation_id}"
+  },
+  "notes": "Disabled until endpoint verified. Alternative: register for ESBD email notifications by NIGP code, then add an email_pattern source.",
+  "url": "https://www.txsmartbuy.gov/esbd",
+  "inventory": {
+    "dedup_key": "TX-<solicitation_id> e.g. HHS0017399v3",
+    "optimal_intake_method": "GAP: register for ESBD email notifications by NIGP code (915/920/204) OR poll unofficial JSON",
+    "api_verification": "Third-party Firecrawl listing; unofficial",
+    "credentials_needed": "Create ESBD account/NIGP alerts"
+  }
+}

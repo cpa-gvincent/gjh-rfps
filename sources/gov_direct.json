@@ -1,0 +1,26 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "gov_direct",
+  "name": "Direct government / GSA mail",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Federal/State direct",
+  "priority": 1,
+  "intake": "email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "sam.gov",
+      "@gsa.gov",
+      "ebuy.gsa.gov",
+      "@sewp.nasa.gov",
+      "@naspovaluepoint.org"
+    ],
+    "subject_re": "(rfq|rfp|rfi|solicitation|sources sought|quote)"
+  },
+  "uid": {
+    "prefix": "EML-"
+  }
+}

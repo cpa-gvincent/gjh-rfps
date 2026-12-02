@@ -1,0 +1,19 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "openai",
+  "name": "OpenAI",
+  "status": "active",
+  "priority": 0.8,
+  "program": { "name": "OpenAI Partner Network (OPN)", "tier": "unknown", "portal": "https://partner.openai.com" },
+  "tracks": ["project", "license"],
+  "sender_domains": ["openai.com", "sales.openai.com", "c-openai.com"],
+  "exclude_senders": ["noreply@tm.openai.com"],
+  "license_signals": { "subject_re": "(chatgpt (?:business|enterprise|edu) (?:seats?|licen[sc]es?|renewal)|seat order)" },
+  "project_signals": {
+    "subject_re": "(deal registration|partner|sync|api|appcastle|customer|poc|registration)",
+    "body_re": "\\b(deal registration|customer'?s requirements|gtm api|next steps|channel partner)\\b"
+  },
+  "deal_registration": { "uid_template": "OPNDR-{slug}", "number_re": null },
+  "api": { "name": null, "verified": false, "note": "No public partner API found; email parsing only." },
+  "unknowns": ["OPN tier", "Deal registration IDs (emails have none; slug of customer used)", "Resale margin on ChatGPT Business seats"]
+}

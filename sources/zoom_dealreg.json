@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "zoom_dealreg",
+  "name": "Zoom Partner Deal Registration",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": "zoom",
+  "category": "Partner / deal reg",
+  "priority": 1,
+  "intake": "email_intake",
+  "parser": "zoom_dr",
+  "match": {
+    "senders": [
+      "dealreg@zoom.us"
+    ],
+    "subject_re": "(Deal Registration|Deal Reg|RFP Pending|DR-\\d{5,})"
+  },
+  "uid": {
+    "template": "ZOOM-DR-{dr_number}"
+  },
+  "url": "https://partner.zoom.us",
+  "inventory": {
+    "dedup_key": "ZOOMDR-<DR number> e.g. ZOOMDR-256455; link to RFP row via Sol# in Notes",
+    "optimal_intake_method": "Email parsing of DR/RFP threads (subject DR-\\d+) now; Zoom Partner API for DR status later (needs partner API credentials)",
+    "api_verification": "Verified in Zoom developer docs (create account, product groups, campaign, submit DR)",
+    "credentials_needed": "Zoom Partner API client credentials (only if API route chosen)"
+  }
+}

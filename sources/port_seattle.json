@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "port_seattle",
+  "name": "Port of Seattle VendorConnect",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "portseattle",
+  "match": {
+    "senders": [
+      "vendorconnectnotifications@portseattle.org",
+      "@portseattle.org"
+    ]
+  },
+  "uid": {
+    "prefix": "POS-"
+  },
+  "url": "https://www.portseattle.org/business-opportunities",
+  "inventory": {
+    "dedup_key": "POS-<procurementNo>",
+    "optimal_intake_method": "Email-alert parsing (Procurement Number / Solicitation Title / Description; may list several)",
+    "api_verification": "not researched",
+    "credentials_needed": "None"
+  }
+}

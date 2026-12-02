@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "wvoasis",
+  "name": "wvOASIS (West Virginia)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 1,
+  "intake": "portal_email_intake",
+  "parser": "wvoasis",
+  "match": {
+    "senders": [
+      "notifications@wvoasis.gov",
+      "@wvoasis.gov"
+    ]
+  },
+  "uid": {
+    "prefix": "WVOASIS-"
+  },
+  "url": "https://wvoasis.gov",
+  "inventory": {
+    "dedup_key": "WVOASIS-<DocType>-<Dept>-<DocID> e.g. WVOASIS-ARFQ-0947-ERP2700000003 (Amendment n -> ChangeLog 'Amendment')",
+    "optimal_intake_method": "Email-alert parsing (good: solicitation id, description, commodity code, direct link). Due date NOT in email -> optional public VSS page fetch",
+    "api_verification": "WV Purchasing Division page: bids via Vendor Self-Service 'View Published Solicitations' (web only)",
+    "credentials_needed": "None for alerts (already registered)"
+  }
+}

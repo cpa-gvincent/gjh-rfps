@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GJH RFPs — Licenses &amp; Projects</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1>GJH RFPs</h1>
+    <nav aria-label="Tracks">
+      <button type="button" data-tab="licenses" aria-pressed="true">Licenses</button>
+      <button type="button" data-tab="projects" aria-pressed="false">Projects</button>
+    </nav>
+    <span id="who" class="who"></span>
+  </header>
+  <main>
+    <section id="login" hidden>
+      <h2>Sign in</h2>
+      <p>Access is limited to approved GJH accounts. We email you a one-time code.</p>
+      <form id="otp-request"><label>Work email <input type="email" name="email" required autocomplete="email"></label> <button>Send code</button></form>
+      <form id="otp-verify" hidden><label>Code <input name="token" inputmode="numeric" autocomplete="one-time-code" required></label> <button>Verify</button></form>
+      <p id="login-msg" role="status"></p>
+    </section>
+    <section id="list" hidden>
+      <div class="filters">
+        <label>Search <input id="q" type="search" placeholder="title, agency, customer"></label>
+        <label><input id="open-only" type="checkbox" checked> Open only</label>
+        <label>Partner <select id="partner"><option value="">All</option></select></label>
+        <span id="count" role="status"></span>
+      </div>
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>Read-only view. Status edits arrive in phase 5. Data: Supabase schema <code>rfps</code>.</footer>
+</body>
+</html>

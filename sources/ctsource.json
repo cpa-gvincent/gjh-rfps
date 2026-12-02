@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "ctsource",
+  "name": "CTsource (Connecticut)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State/municipal",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "ctsource",
+  "match": {
+    "senders": [
+      "CTsource@proactis.com",
+      "@proactis.com"
+    ]
+  },
+  "uid": {
+    "prefix": "CTSOURCE-"
+  },
+  "url": "https://webprocure.proactiscloud.com",
+  "inventory": {
+    "dedup_key": "CTSOURCE-<solicitationNo> e.g. CTSOURCE-2027.0166",
+    "optimal_intake_method": "Email-alert parsing (Create/Addenda/Vendor Q&A; solicitation # in subject)",
+    "api_verification": "not researched",
+    "credentials_needed": "None"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "ramp_la",
+  "name": "RAMP LA (LAWA)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "opportunities-no-reply@rampla.org",
+      "@rampla.org"
+    ]
+  },
+  "uid": {
+    "prefix": "RAMP-"
+  }
+}

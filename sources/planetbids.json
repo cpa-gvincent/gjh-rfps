@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "planetbids",
+  "name": "PlanetBids (multi-agency)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local/State vendor portal",
+  "priority": 1,
+  "intake": "portal_email_intake",
+  "parser": "planetbids",
+  "match": {
+    "senders": [
+      "customercare@planetbids.com",
+      "@planetbids.com"
+    ]
+  },
+  "uid": {
+    "prefix": "PB-"
+  },
+  "url": "https://vendors.planetbids.com",
+  "inventory": {
+    "dedup_key": "PB-<portalId>-<bidId> (from link /portal/<id>/bo/bo-detail/<bidId>)",
+    "optimal_intake_method": "Email-alert parsing (best: title, posted, due date+time, NAICS list, portal+bid id in link)",
+    "api_verification": "Undocumented public JSON behind vendors.planetbids.com/portal/<id>/bo/bo-search reported (third-party); fragile/ToS check",
+    "credentials_needed": "None for alerts"
+  }
+}

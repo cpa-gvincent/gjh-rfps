@@ -1,0 +1,28 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "microsoft_partner_center",
+  "name": "Microsoft Partner Center referrals",
+  "type": "api",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "Partner",
+  "priority": 3,
+  "intake": "none",
+  "parser": "ms_referrals",
+  "request": {
+    "url": "https://api.partner.microsoft.com/v1.0/engagements/referrals",
+    "auth": "oauth2 (Partner Center app)"
+  },
+  "uid": {
+    "template": "MSREF-{id}"
+  },
+  "notes": "Disabled: needs Partner Center app registration.",
+  "url": "https://partner.microsoft.com",
+  "inventory": {
+    "dedup_key": "MSREF-<referral id>",
+    "optimal_intake_method": "API (referrals) for co-sell leads; email only for account notices",
+    "api_verification": "Verified on Microsoft Learn; needs Azure AD app + user in Referral Admin/User role (App+User auth)",
+    "credentials_needed": "Azure AD app registration + Referral Admin/User role in Partner Center"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "zoom_partner_team",
+  "name": "Zoom partner team (CAM / SE / channel)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "zoom",
+  "category": "Partner",
+  "priority": 1,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "@zoom.us",
+      "@zoom.com"
+    ],
+    "exclude_senders": [
+      "no-reply@zoom.us",
+      "noreply-zoomevents@zoom.us",
+      "dealreg@zoom.us",
+      "happydesk@zoom.us",
+      "no-replychannel@zoom.us"
+    ],
+    "include_from_gjh_to_domain": true,
+    "from_gjh_subject_re": "\\bzoom\\b"
+  },
+  "uid": {
+    "template": "PRJ-ZOOM-{slug}"
+  }
+}

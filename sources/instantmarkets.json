@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "instantmarkets",
+  "name": "InstantMarkets alerts",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Aggregator",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "instantmarkets",
+  "match": {
+    "senders": [
+      "alerts-noreply@mg.instantmarkets.com",
+      "@mg.instantmarkets.com"
+    ]
+  },
+  "uid": {
+    "prefix": "INSTM-"
+  },
+  "url": "https://www.instantmarkets.com",
+  "inventory": {
+    "dedup_key": "INSTM-<hash(title|agency|due)>",
+    "optimal_intake_method": "Email-alert parsing (Title/Agency/Location/Due Date) - re-point alert keywords to 'software license renewal'",
+    "api_verification": "not researched",
+    "credentials_needed": "InstantMarkets login to change keywords"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "bonfire_rss",
+  "name": "Bonfire per-org RSS (example, disabled)",
+  "type": "rss",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "Local/State vendor portal",
+  "priority": 2,
+  "intake": "none",
+  "parser": "rss_generic",
+  "request": {
+    "url_template": "https://{org}.bonfirehub.com/opportunities/rss",
+    "orgs": [
+      "emwd",
+      "palmbayflorida"
+    ]
+  },
+  "uid": {
+    "template": "BONFIRE-{org}-{guid}"
+  },
+  "notes": "Scaffold for RSS sources: enable after verifying feed URLs per followed org. No code change needed beyond rss_generic parser.",
+  "url": "https://gobonfire.com (org.bonfirehub.com)",
+  "inventory": {
+    "dedup_key": "BONFIRE-<orgSlug>-<opportunityId>",
+    "optimal_intake_method": "Email parsing for notices/Q&A + RSS poll for each followed org (palmbayflorida, etc.)",
+    "api_verification": "Third-party MCP docs only - verify per agency",
+    "credentials_needed": "None for email; RSS needs only org slugs"
+  }
+}

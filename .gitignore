@@ -1,0 +1,19 @@
+# credentials — never commit
+secrets/
+*.key
+.env
+.env.*
+.dev.vars
+!.dev.vars.example
+# runtime state and live email content (rebuilt by npm run run:local)
+data/
+n8n/backups/
+n8n/workflows/
+*.xlsx
+~$*.xlsx
+# tooling
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+.DS_Store

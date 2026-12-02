@@ -1,0 +1,28 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "anthropic_cpn",
+  "name": "Claude Partner Network (Anthropic)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "anthropic",
+  "category": "Partner",
+  "priority": 2,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "partner-support@anthropic.com",
+      "partner-support@mail.anthropic.com",
+      "@anthropic.com"
+    ],
+    "exclude_senders": [
+      "no-reply@mail.anthropic.com"
+    ],
+    "include_from_gjh_to_domain": true,
+    "from_gjh_subject_re": "\\b(claude|anthropic)\\b"
+  },
+  "uid": {
+    "template": "PRJ-ANTHROPIC-{slug}"
+  }
+}

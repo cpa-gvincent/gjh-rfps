@@ -1,0 +1,6 @@
+# Cloudflare Pages project for rfps.gjh-inc.com (static site/). No Worker: rfps.gjh-inc.com carries no mail records,
+# so a Pages custom domain (proxied CNAME rfps -> gjh-rfps.pages.dev) is enough. Headers/CSP live in site/_headers.
+# Deploy (human-approved only): npm run deploy:pages  — token via CLOUDFLARE_API_TOKEN env (Pages Edit), never as an argument.
+name = "gjh-rfps"
+pages_build_output_dir = "../site"
+compatibility_date = "2026-12-01"

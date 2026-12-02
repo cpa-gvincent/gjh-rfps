@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "bonfire",
+  "name": "Bonfire / Euna Procurement",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local/State vendor portal",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "bonfire",
+  "match": {
+    "senders": [
+      "No-Reply@gobonfire.com",
+      "@gobonfire.com"
+    ]
+  },
+  "uid": {
+    "prefix": "BONFIRE-"
+  },
+  "url": "https://gobonfire.com (org.bonfirehub.com)",
+  "inventory": {
+    "dedup_key": "BONFIRE-<orgSlug>-<opportunityId>",
+    "optimal_intake_method": "Email parsing for notices/Q&A + RSS poll for each followed org (palmbayflorida, etc.)",
+    "api_verification": "Third-party MCP docs only - verify per agency",
+    "credentials_needed": "None for email; RSS needs only org slugs"
+  }
+}

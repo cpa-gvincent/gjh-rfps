@@ -1,0 +1,28 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "bidspeed",
+  "name": "Bidspeed (SAM.gov-derived alerts)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Aggregator (SAM.gov-derived)",
+  "priority": 1,
+  "intake": "portal_email_intake",
+  "parser": "bidspeed",
+  "match": {
+    "senders": [
+      "system@fedbidspeed.com"
+    ]
+  },
+  "uid": {
+    "prefix": "BIDSPEED-"
+  },
+  "url": "https://fedbidspeed.com",
+  "inventory": {
+    "dedup_key": "BIDSPEED-<solNo> ; upgrade to SAM-<noticeId> via SAM API solnum= lookup; dedupe on Sol# in Notes",
+    "optimal_intake_method": "Email-alert parsing (bridge to SAM API: resolve Sol# -> SAM-<noticeId>)",
+    "api_verification": "Not researched - treat as email-only",
+    "credentials_needed": "Bidspeed login only if George wants to edit saved search"
+  }
+}

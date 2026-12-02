@@ -1,0 +1,15 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "omnissa",
+  "name": "Omnissa",
+  "status": "stub",
+  "priority": 0.5,
+  "program": { "name": "Omnissa Partner Connect (ex-VMware EUC)", "tier": "unknown", "portal": "https://partners.omnissa.com", "distributors": ["Ingram Micro"] },
+  "tracks": ["license", "project"],
+  "sender_domains": ["omnissa.com", "ingrammicro.com"],
+  "exclude_subject_re": "(SECURITY-ADVISORY|Register Today)",
+  "license_signals": { "products_re": "\\b(horizon|workspace one|app volumes|dynamic environment manager|omnissa one)\\b", "subject_re": "(deal registration|quote|renewal)" },
+  "project_signals": { "subject_re": "(deal registration|migration|vdi|horizon|workspace one)" },
+  "api": { "name": null, "verified": false },
+  "unknowns": ["Partner tier / authorization", "Deal registration email format (none seen in 60 days)", "Ingram Micro quote mail format"]
+}

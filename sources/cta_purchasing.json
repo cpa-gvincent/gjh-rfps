@@ -1,0 +1,22 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "cta_purchasing",
+  "name": "Chicago Transit Authority Purchasing",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local transit",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "ctapurchasing@transitchicago.com",
+      "@transitchicago.com"
+    ]
+  },
+  "uid": {
+    "prefix": "CTA-"
+  }
+}

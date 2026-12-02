@@ -1,0 +1,30 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "wisconsin",
+  "name": "Wisconsin VendorNet + STAR",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "wisconsin",
+  "match": {
+    "senders": [
+      "DOAWisPro@wisconsin.gov",
+      "STARdonotreply@wisconsin.gov",
+      "@wisconsin.gov"
+    ]
+  },
+  "uid": {
+    "prefix": "WI-"
+  },
+  "url": "https://esupplier.wi.gov",
+  "inventory": {
+    "dedup_key": "WI-EVENT-<eventId> (STAR) / WI-<hash> (VendorNet)",
+    "optimal_intake_method": "Email-alert parsing; verify STAR registration completed or alerts will stop",
+    "api_verification": "VendorNet brochure: search UI only",
+    "credentials_needed": "Complete STAR eSupplier bidder registration (if not done)"
+  }
+}

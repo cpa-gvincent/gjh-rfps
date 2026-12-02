@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "cal_eprocure",
+  "name": "Cal eProcure",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "calep",
+  "match": {
+    "senders": [
+      "donotreply@fiscal.ca.gov",
+      "@fiscal.ca.gov"
+    ]
+  },
+  "uid": {
+    "prefix": "CALEP-"
+  },
+  "url": "https://caleprocure.ca.gov",
+  "inventory": {
+    "dedup_key": "CALEP-<eventId>; Round/Version change => ChangeLog",
+    "optimal_intake_method": "Email-alert parsing (Event Id, Round/Version, Event Name)",
+    "api_verification": "Apify listing; unofficial",
+    "credentials_needed": "None"
+  }
+}

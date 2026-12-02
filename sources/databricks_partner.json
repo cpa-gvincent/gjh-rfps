@@ -1,0 +1,23 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "databricks_partner",
+  "name": "Databricks Partner Network",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "databricks",
+  "category": "Partner",
+  "priority": 3,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "partner-marketing@mkt.databricks.com",
+      "@databricks.com"
+    ],
+    "from_gjh_subject_re": "\\bdatabricks\\b"
+  },
+  "uid": {
+    "template": "PRJ-DATABRICKS-{slug}"
+  }
+}

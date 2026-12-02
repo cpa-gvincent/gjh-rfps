@@ -1,0 +1,30 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "zoho_partner",
+  "name": "Zoho Partner Network DR tickets",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Partner / deal reg",
+  "priority": 3,
+  "intake": "email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "partner-operations@zohocorp.com",
+      "partner-presales@zohocorp.com"
+    ],
+    "subject_re": "(deal|registration|\\[## \\d+ ##\\])"
+  },
+  "uid": {
+    "prefix": "ZOHODR-"
+  },
+  "url": "https://partner.zoho.com",
+  "inventory": {
+    "dedup_key": "ZOHODR-<ticket#> (the ## number)",
+    "optimal_intake_method": "Email parsing for DR tickets: subject [## <ticket> ##] + 'Deal Registration'",
+    "api_verification": "not researched",
+    "credentials_needed": "None"
+  }
+}

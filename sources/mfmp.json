@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "mfmp",
+  "name": "MyFloridaMarketPlace",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 1,
+  "intake": "portal_email_intake",
+  "parser": "mfmp",
+  "match": {
+    "senders": [
+      "MFMP.NoReply@dms.myflorida.com",
+      "@dms.myflorida.com"
+    ]
+  },
+  "uid": {
+    "prefix": "MFMP-"
+  },
+  "url": "https://vendor.myfloridamarketplace.com",
+  "inventory": {
+    "dedup_key": "MFMP-<adNumber> e.g. MFMP-RFI-17358",
+    "optimal_intake_method": "Email-alert parsing (best: Close Date, Open Date, commodity code, ad number) ",
+    "api_verification": "Public JSON search endpoint vendor.myfloridamarketplace.com/search/bids reported by third-party actors (undocumented)",
+    "credentials_needed": "None for alerts"
+  }
+}
