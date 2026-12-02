@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_sedro_woolley_gov",
+  "name": "Bids & Awards",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.sedro-woolley.gov/resources/bids_and_awards/index.php",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Town of Sedro-Woolley",
+    "jurisdiction": {
+      "state": "WA",
+      "level": "Municipal",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.sedro-woolley.gov/resources/bids_and_awards/index.php",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://www.sedro-woolley.gov/enotify/index.php",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.sedro-woolley.gov/resources/bids_and_awards/index.php"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.sedro-woolley.gov/resources/bids_and_awards/index.php",
+    "checked_at": "2026-12-02T19:24:44.820Z",
+    "fingerprint": "bd6b5c9ce920aa40da97c846d66a12bc3cfedc939da5cd3e07914fd63c98f048"
+  }
+}

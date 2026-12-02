@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_townofvictorny_gov",
+  "name": "Bid Postings • Town of Victor Advertisement for Bids - Lane",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.townofvictorny.gov/bids.aspx?bidID=66",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Lane",
+    "jurisdiction": {
+      "state": "NY",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.townofvictorny.gov/bids.aspx?bidID=66",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://www.townofvictorny.gov/list.aspx?Mode=Subscribe#bids",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.townofvictorny.gov/bids.aspx?bidID=66"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.townofvictorny.gov/bids.aspx?bidID=66",
+    "checked_at": "2026-12-02T19:24:05.923Z",
+    "fingerprint": "1f230c277e4689493b5bad8839a8d93fe166eb0481d4cb5c6f3a1b175b944427"
+  }
+}

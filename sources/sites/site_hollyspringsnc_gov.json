@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_hollyspringsnc_gov",
+  "name": "Bids & Requests for Proposals",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.hollyspringsnc.gov/2456/Bids-Requests-for-Proposals",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "NC",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.hollyspringsnc.gov/2456/Bids-Requests-for-Proposals",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.hollyspringsnc.gov/2456/Bids-Requests-for-Proposals"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.hollyspringsnc.gov/2456/Bids-Requests-for-Proposals",
+    "checked_at": "2026-12-02T19:24:10.762Z",
+    "fingerprint": "51bcc5e4619e9b4bc92567ee792b67d7b980b1d6819cf70daf61cab5b27a2c2e"
+  }
+}

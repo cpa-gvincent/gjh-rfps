@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_kanecountyil_gov",
+  "name": "Pages - Kane County Departments Bids and Proposals",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.kanecountyil.gov/pages/countybids.aspx",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Kane County Departments Bids and Proposals",
+    "jurisdiction": {
+      "state": "IL",
+      "level": "County",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.kanecountyil.gov/pages/countybids.aspx",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.kanecountyil.gov/pages/countybids.aspx"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.kanecountyil.gov/pages/countybids.aspx",
+    "checked_at": "2026-12-02T19:23:39.589Z",
+    "fingerprint": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  }
+}

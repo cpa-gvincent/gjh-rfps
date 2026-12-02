@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_henrycountyga_gov",
+  "name": "Bids Prior to February 2025",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.henrycountyga.gov/bids-prior-to-february-2025",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "GA",
+      "level": "County",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.henrycountyga.gov/489/Bids-Prior-to-February-2025",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.henrycountyga.gov/bids-prior-to-february-2025"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.henrycountyga.gov/bids-prior-to-february-2025",
+    "http_status": 200,
+    "final_url": "https://www.henrycountyga.gov/bids-prior-to-february-2025",
+    "checked_at": "2026-12-02T19:24:48.628Z",
+    "fingerprint": "019bf47241f67aefb07c725b9d008525d577986c757be2a39e886ea99295bd38"
+  }
+}

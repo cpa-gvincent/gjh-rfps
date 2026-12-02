@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_losgatosca_gov",
+  "name": "Bids, RFPs, RFQs | The Los Gatos CA Official Site!",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.losgatosca.gov/2897/Bids-RFPs-RFQs",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "The Los Gatos CA",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.losgatosca.gov/2897/Bids-RFPs-RFQs",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "opengov"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through OpenGov Procurement",
+    "registration_required": true,
+    "registration_urls": [
+      "https://procurement.opengov.com/signup"
+    ],
+    "alerts": {
+      "notify_url": "https://www.losgatosca.gov/list.aspx",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.losgatosca.gov/2897/Bids-RFPs-RFQs"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.losgatosca.gov/2897/Bids-RFPs-RFQs",
+    "checked_at": "2026-12-02T19:23:41.792Z",
+    "fingerprint": "cea784ee7dc0068e963043383c9e4444fff6d0763631469274ada11528c74287"
+  }
+}

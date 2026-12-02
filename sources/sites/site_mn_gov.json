@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_mn_gov",
+  "name": "Request for Proposals (RFP) / Minnesota Department of",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://mn.gov/commerce/business/rfp.jsp",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Request for Proposals (RFP) / Minnesota Department of",
+    "jurisdiction": {
+      "state": "MN",
+      "level": "State",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://mn.gov/commerce/business/rfp.jsp",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://public.govdelivery.com/accounts/MNCOMM/subscriber/new",
+      "rss_url": "https://mn.gov/commerce/rest/rss/Business%20-%20Request%20for%20Proposals?id=17-35332&detailPage=/commerce/business/rfp.jsp",
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://mn.gov/commerce/business/rfp.jsp"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://mn.gov/commerce/business/rfp.jsp",
+    "checked_at": "2026-12-02T19:23:27.434Z",
+    "fingerprint": "629008826978d5c4881022c0602f723d49bd9569a3e1a0b2513a8f1cc7a12429"
+  }
+}

@@ -124,3 +124,27 @@ test('0003: v_pipeline_6mo windows, buckets and ranks; reads only for allowliste
   const x = await asRole('authenticated', { email: 'someone@example.test' }, () => db.query(`select count(*)::int n from rfps.v_pipeline_6mo`));
   assert.equal(x.rows[0].n, 0);
 });
+
+test('0004: upsert_sites is idempotent, never inserts broken sites, enforces credential_ref names; record_source_health logs URL/status changes', async () => {
+  const site = (o) => ({ id: 'site_a_test', name: 'A bids', url: 'https://a.test/bids', platform: null, owner: 'A', state: 'CA', level: 'Municipal', access: 'public', registration_required: false, credential_ref: null,
+    enabled: true, health: 'working', health_reason: 'HTTP 200', http_status: 200, final_url: 'https://a.test/bids', checked_at: '2026-12-02T12:00:00Z', fingerprint: 'f1', terms_automation: 'unknown', config: { id: 'site_a_test' }, ...o });
+  const up = (rows) => asRole('service_role', {}, () => db.query(`select rfps.upsert_sites($1::jsonb) r`, [JSON.stringify(rows)])).then((x) => x.rows[0].r);
+  assert.deepEqual(await up([site({}), site({ id: 'site_b_test', health: 'broken', enabled: false }), site({ id: 'site_c_test', access: 'login_required', registration_required: true, credential_ref: 'vault:gjh-portals', health: 'needs_browser_check', enabled: false })]), { inserted: 2, updated: 0 });
+  assert.deepEqual(await up([site({})]), { inserted: 0, updated: 1 });
+  assert.equal((await db.query(`select count(*)::int n from rfps.sources where id like 'site\\_%'`)).rows[0].n, 2);   // broken never inserted
+  assert.equal((await db.query(`select credential_ref from rfps.sources where id = 'site_c_test'`)).rows[0].credential_ref, 'vault:gjh-portals');
+  await assert.rejects(up([site({ id: 'site_d_test', credential_ref: 'hunter2-password' })]));
+  await assert.rejects(up([site({ health: 'weird' })]));
+  const rec = (checks, changes) => asRole('service_role', {}, () => db.query(`select rfps.record_source_health('00000000-0000-4000-8000-0000000000b1'::uuid, $1::jsonb, $2::jsonb) r`, [JSON.stringify(checks), JSON.stringify(changes)])).then((x) => x.rows[0].r);
+  const r = await rec([{ id: 'site_a_test', health: 'redirected', reason: 'moved', http_status: 200, final_url: 'https://a.test/purchasing', checked_at: '2026-12-03T12:00:00Z', fingerprint: 'f2' }],
+    [{ id: 'site_a_test', field: 'source.health', old_value: 'working', new_value: 'redirected' }, { id: 'site_a_test', field: 'source.url', old_value: 'https://a.test/bids', new_value: 'https://a.test/purchasing' }]);
+  assert.deepEqual(r, { checked: 1, changes: 2 });
+  const s = (await db.query(`select url, health, fingerprint, fingerprint_changed_at is not null fc, health_changed_at is not null hc from rfps.sources where id = 'site_a_test'`)).rows[0];
+  assert.deepEqual(s, { url: 'https://a.test/purchasing', health: 'redirected', fingerprint: 'f2', fc: true, hc: true });
+  assert.equal((await db.query(`select count(*)::int n from rfps.change_log where unique_id = 'SRC:site_a_test'`)).rows[0].n, 2);
+  await rec([{ id: 'site_a_test', health: 'broken', reason: 'HTTP 404', http_status: 404 }], []); await rec([{ id: 'site_a_test', health: 'broken', reason: 'HTTP 404', http_status: 404 }], []);
+  assert.equal((await db.query(`select consecutive_failures n from rfps.sources where id = 'site_a_test'`)).rows[0].n, 2);
+  assert.equal((await db.query(`select fingerprint from rfps.sources where id = 'site_a_test'`)).rows[0].fingerprint, 'f2');   // kept when a check has none
+  const g = await asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select count(*)::int n from rfps.v_source_health`)); assert.equal(g.rows[0].n, 2);
+  await assert.rejects(asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select rfps.upsert_sites('[]'::jsonb)`)));
+});

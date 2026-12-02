@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_romega_gov",
+  "name": "Bids & RFPs",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://romega.us/552/Bids-RFPs",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "GA",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "http://romega.gov/140/Bids-RFPs",
+    "cross_host_redirect": true,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "bidnet"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through BidNet Direct",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.bidnetdirect.com/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://romega.us/552/Bids-RFPs"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://romega.us/552/Bids-RFPs",
+    "http_status": 200,
+    "final_url": "https://romega.us/552/Bids-RFPs",
+    "checked_at": "2026-12-02T19:23:59.221Z",
+    "fingerprint": "35406bab4d7cd16a81e1e597d37ede393952d26a0fa04da61da0f0ddfc66d962"
+  }
+}

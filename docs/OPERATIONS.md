@@ -100,3 +100,11 @@ How a source with a login maps to its secret:
 Missing secrets never fail the job: that target is skipped and the summary says which secret is missing.
 
 Google Workspace alternative (gjh-inc.com mailboxes only): a service account with domain-wide delegation (`gmail.readonly`) would replace the three gjh-inc.com refresh tokens. It is not implemented yet; refresh tokens are simpler to start with.
+
+### Site monitor in the daily delta
+The daily delta also re-checks every enabled site in `sources/sites/` (about 115 polite GETs, ~3 minutes). It needs only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (no per-site secrets).
+- **Skip it:** `--no-sites`.
+- **Limit it:** `--site-limit N`.
+- **Dry run:** a dry run still performs the GETs but writes nothing.
+- **Refresh the directory:** `node scripts/import-site-sheets.mjs` after updating the CSVs in `/workspace/gjh-rfps-arch/site_sheets/`. Then run `npm test`, review `git diff sources/sites`, and apply the regenerated `apply_04_sources.sql`.
+- **Shared portal login:** one credential name for all sites, `vault:gjh-portals`; see `docs/RUNNERS.md`. Nothing for this goes into GitHub secrets yet.

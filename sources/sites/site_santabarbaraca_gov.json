@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_santabarbaraca_gov",
+  "name": "Vendor Registration, Bids, & Contracts | City of Santa Barbara",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://santabarbaraca.gov/business/doing-business-city/vendor-registration-bids-contracts",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of Santa Barbara",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://santabarbaraca.gov/business/doing-business-city/vendor-registration-bids-contracts",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "planetbids"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through PlanetBids",
+    "registration_required": true,
+    "registration_urls": [
+      "https://santabarbaraca.gov/business/doing-business-city/vendor-registration-bids-contracts",
+      "https://vendors.planetbids.com/"
+    ],
+    "alerts": {
+      "notify_url": "https://santabarbaraca.gov/subscribe",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://santabarbaraca.gov/business/doing-business-city/vendor-registration-bids-contracts"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://santabarbaraca.gov/business/doing-business-city/vendor-registration-bids-contracts",
+    "checked_at": "2026-12-02T19:25:02.819Z",
+    "fingerprint": "f7dcd49643b5a468d7c61020fed7546ef2b748044747acffbf9865304b5369aa"
+  }
+}

@@ -138,5 +138,22 @@
       "storage_provider": "r2",
       "note": "Cloudflare R2; credentials only in n8n credentials / secrets dir"
     }
+  },
+  "portal_identity": {
+    "email": "consult@gjh-inc.com",
+    "credential_ref": "vault:gjh-portals",
+    "policy": "One GJH vendor identity for every portal that needs a login. Each site gets its own genuine vendor registration under this identity; no shared sessions, cookies or tokens; follow each site's terms. Only the NAME of the credential lives in the repo/DB.",
+    "future_actions_secrets": {
+      "secret_names": [
+        "PORTAL_LOGIN_USER",
+        "PORTAL_LOGIN_PASSWORD"
+      ]
+    }
+  },
+  "site_monitor": {
+    "concurrency": 4,
+    "host_delay_ms": 2000,
+    "timeout_ms": 15000,
+    "enabled": true
   }
 }

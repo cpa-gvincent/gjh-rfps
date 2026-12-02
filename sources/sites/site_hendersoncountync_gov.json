@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_hendersoncountync_gov",
+  "name": "Bids and RFPs | Henderson County North Carolina",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.hendersoncountync.gov/rfps",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Henderson County North Carolina",
+    "jurisdiction": {
+      "state": "NC",
+      "level": "County",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.hendersoncountync.gov/county/page/bids-and-rfps",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.hendersoncountync.gov/rfps"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.hendersoncountync.gov/rfps",
+    "http_status": 200,
+    "final_url": "https://www.hendersoncountync.gov/rfps",
+    "checked_at": "2026-12-02T19:24:01.643Z",
+    "fingerprint": "302404c97a7e12c98d4cd7cfb705ea8ec0b6fe575a079d7a67e54507fafa7ed5"
+  }
+}

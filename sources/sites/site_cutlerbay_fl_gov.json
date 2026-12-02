@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_cutlerbay_fl_gov",
+  "name": "Bids and RFPs | Town of Cutler Bay Florida",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.cutlerbay-fl.gov/rfps",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Town of Cutler Bay Florida",
+    "jurisdiction": {
+      "state": "FL",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.cutlerbay-fl.gov/rfps",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "demandstar"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through DemandStar",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.cutlerbay-fl.gov/business/page/register-demandstar",
+      "https://www.demandstar.com/"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": "https://www.cutlerbay-fl.gov/rss/rfps",
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.cutlerbay-fl.gov/rfps"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.cutlerbay-fl.gov/rfps",
+    "checked_at": "2026-12-02T19:24:58.276Z",
+    "fingerprint": "204a6bedf1e4955052e54c3042a086b18334a044efb68493d81eff5c893591fc"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_slocounty_ca_gov",
+  "name": "Bid/RFP Opportunities",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.slocounty.ca.gov/departments/central-services/purchasing-services/services/bid-rfp-opportunities",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "CA",
+      "level": "County",
+      "basis": "host"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.slocounty.ca.gov/departments/central-services/purchasing-services/services/bid-rfp-opportunities",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "publicpurchase"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through Public Purchase",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.slocounty.ca.gov/Departments/Central-Services/Purchasing-Services/Services/Vendor-Registration.aspx",
+      "https://www.publicpurchase.com/gems/register/vendor/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.slocounty.ca.gov/departments/central-services/purchasing-services/services/bid-rfp-opportunities"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.slocounty.ca.gov/departments/central-services/purchasing-services/services/bid-rfp-opportunities",
+    "checked_at": "2026-12-02T19:23:40.075Z",
+    "fingerprint": "78cc279e6b14cd08bde1727f5bfce870d00889fca0c4889534845f3f39a33e81"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_lhcaz_gov",
+  "name": "BIDS & RFPS",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.lhcaz.gov/200/Bids-RFPs",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Lake Havasu City",
+    "jurisdiction": {
+      "state": "AZ",
+      "level": "Municipal",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.lhcaz.gov/budget-and-finance/bids-rfps",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "opengov"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through OpenGov Procurement",
+    "registration_required": true,
+    "registration_urls": [
+      "https://procurement.opengov.com/signup"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.lhcaz.gov/200/Bids-RFPs"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.lhcaz.gov/200/Bids-RFPs",
+    "http_status": 200,
+    "final_url": "https://www.lhcaz.gov/200/Bids-RFPs",
+    "checked_at": "2026-12-02T19:23:13.758Z",
+    "fingerprint": "1d71e45667567cd19a222c86a9dccd997f2c9bee7f63dbeee6b9ca7e6bb06e8e"
+  }
+}

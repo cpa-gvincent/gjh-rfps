@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_kissimmee_gov",
+  "name": "Bids, Proposals & RFQs - City of Kissimmee",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.kissimmee.gov/Business-Development/Doing-Business-with-the-City/Solicitations",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of Kissimmee",
+    "jurisdiction": {
+      "state": "FL",
+      "level": "Municipal",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.kissimmee.gov/Business-Development/Doing-Business-with-the-City/Bids-Proposals-RFQs",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "demandstar"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through DemandStar",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.demandstar.com/app/registration",
+      "https://www.demandstar.com/"
+    ],
+    "alerts": {
+      "notify_url": "https://public.govdelivery.com/accounts/FLCIKISS/subscriber/new",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.kissimmee.gov/Business-Development/Doing-Business-with-the-City/Solicitations"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.kissimmee.gov/Business-Development/Doing-Business-with-the-City/Solicitations",
+    "http_status": 200,
+    "final_url": "https://www.kissimmee.gov/Business-Development/Doing-Business-with-the-City/Solicitations",
+    "checked_at": "2026-12-02T19:24:08.886Z",
+    "fingerprint": "74a85ecea97ff5e367ae00d4b283f8543d388a9915716ed48a5cb71f25240588"
+  }
+}

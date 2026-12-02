@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_baaqmd_gov",
+  "name": "RFP y RFQ cerradas",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.baaqmd.gov/es-MX/About-the-Air-District/Contracting-Opportunities?sc_lang=es-MX",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "MD",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.baaqmd.gov/about-the-air-district/request-for-proposals-rfp-rfq/closed-rfp-rfq?sc_lang=es-MX",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.baaqmd.gov/es-MX/About-the-Air-District/Contracting-Opportunities?sc_lang=es-MX"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.baaqmd.gov/es-MX/About-the-Air-District/Contracting-Opportunities?sc_lang=es-MX",
+    "http_status": 200,
+    "final_url": "https://www.baaqmd.gov/es-MX/About-the-Air-District/Contracting-Opportunities?sc_lang=es-MX",
+    "checked_at": "2026-12-02T19:25:07.251Z",
+    "fingerprint": "6115d3d263e6542f0e41a0683e35806d937b3f0e7f3bf9202307336cd5b07454"
+  }
+}

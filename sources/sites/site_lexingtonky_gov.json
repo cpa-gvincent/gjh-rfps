@@ -1,0 +1,73 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_lexingtonky_gov",
+  "name": "Bids, quotes and RFPs | City of Lexington, Kentucky",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.lexingtonky.gov/working/bids-quotes-rfps",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of Lexington, Kentucky",
+    "jurisdiction": {
+      "state": "KY",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.lexingtonky.gov/working/bids-quotes-rfps",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "ionwave"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through IonWave",
+    "registration_required": true,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.lexingtonky.gov/working/bids-quotes-rfps"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.lexingtonky.gov/working/bids-quotes-rfps",
+    "checked_at": "2026-12-02T19:23:30.771Z",
+    "fingerprint": "34d2d684f5bd9240c82a5fcf292d5e5cf1090b52dff3cb62680d723f8ad81c16"
+  }
+}

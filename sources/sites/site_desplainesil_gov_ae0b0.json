@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_desplainesil_gov_ae0b0",
+  "name": "Bids and Proposals | Des Plaines, IL",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.desplainesil.gov/Do-Business-Here/Bids-and-Proposals",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Des Plaines",
+    "jurisdiction": {
+      "state": "IL",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.desplainesil.gov/access-your-government/city-departments/finance-department/bids-and-proposals",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 2,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://www.desplainesil.gov/Residents/Subscribe-to-E-News",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.desplainesil.gov/Do-Business-Here/Bids-and-Proposals"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.desplainesil.gov/Do-Business-Here/Bids-and-Proposals",
+    "http_status": 200,
+    "final_url": "https://www.desplainesil.gov/Do-Business-Here/Bids-and-Proposals",
+    "checked_at": "2026-12-02T19:25:15.413Z",
+    "fingerprint": "74a85ecea97ff5e367ae00d4b283f8543d388a9915716ed48a5cb71f25240588"
+  }
+}

@@ -299,3 +299,10 @@ Secrets come only from GitHub Actions secrets (see `docs/OPERATIONS.md#github-ac
 - Creating the Storage bucket (included in 0003, guarded).
 - Redeploying the site.
 - Any portal login automation; that requires `terms.automation: allowed`, recorded with the date it was reviewed.
+
+### 13.7 Website directory and monitor (sheets → `sources/sites/` → `rfps.sources`)
+- Spreadsheets of procurement sites are imported by `scripts/import-site-sheets.mjs` (details in `docs/RUNNERS.md`). Each site is a `gjh.source.v1` file with platform, jurisdiction, access (public / registration recommended / login required), alert and RSS hints, terms stance and a health snapshot.
+- Migration `0004` adds health, `final_url`, `last_checked`, `fingerprint`, `credential_ref` and related columns to `rfps.sources`. It adds `rfps.upsert_sites`, `rfps.record_source_health` and the view `rfps.v_source_health`.
+- Only **working or redirected** sites are enabled. Bot-walled sites are disabled candidates for a human or browser check, and broken ones are report-only.
+- The daily delta re-checks health and fingerprint (polite, robots-aware) and logs URL/status changes to `change_log`.
+- **One shared credential reference** (`vault:gjh-portals`, identity consult@gjh-inc.com) covers all login sites; secrets are never stored.

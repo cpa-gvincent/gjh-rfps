@@ -2,6 +2,7 @@
 // Daily delta (GitHub Actions: .github/workflows/daily-delta.yml). Secrets only from the environment (GitHub Actions secrets).
 // Usage: node scripts/run-delta.mjs [--dry-run] [--only key1,key2] [--local] [--messages dir]
 //   --dry-run   fetch mail (read-only), compute delta, write nothing, spend no SAM.gov budget
+//   --no-sites  skip the website health/fingerprint monitor (--site-limit N checks only N sites)
 //   --local     use data/store + data/state (JSON) instead of Supabase
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,7 @@ if (local && !has('--local') && !has('--dry-run')) { console.error('SUPABASE_URL
 const store = local ? new JsonFileStore(path.join(ROOT, 'data', 'store')) : new SupabaseStore({ url, key });
 const state = local ? new LocalState(path.join(ROOT, 'data', 'state')) : new SupabaseState({ url, key, bucket: R.pipeline.documents?.bucket || 'rfp-docs' });
 const msgDir = val('--messages'); const extraMessages = msgDir ? fs.readdirSync(msgDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(msgDir, f), 'utf8'))) : [];
-const summary = await runDelta({ registry: R, core, store, state, dryRun: has('--dry-run'), only: val('--only') ? val('--only').split(',') : null, extraMessages,
+const summary = await runDelta({ registry: R, core, store, state, dryRun: has('--dry-run'), only: val('--only') ? val('--only').split(',') : null, extraMessages, sites: !has('--no-sites'), siteLimit: val('--site-limit') ? +val('--site-limit') : null,
   log: (md) => { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n'); console.log(md); } });
 fs.mkdirSync(path.join(ROOT, 'data/out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'data/out/delta_summary.json'), JSON.stringify(summary, null, 1));

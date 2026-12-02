@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_lahabraca_gov",
+  "name": "Request For Proposals & Bids",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.lahabraca.gov/1058/Request-For-Proposals-Bids",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.lahabraca.gov/1058/Request-For-Proposals-Bids",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "planetbids"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through PlanetBids",
+    "registration_required": true,
+    "registration_urls": [
+      "https://vendors.planetbids.com/"
+    ],
+    "alerts": {
+      "notify_url": "https://www.lahabraca.gov/list.aspx",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.lahabraca.gov/1058/Request-For-Proposals-Bids"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.lahabraca.gov/1058/Request-For-Proposals-Bids",
+    "checked_at": "2026-12-02T19:23:56.712Z",
+    "fingerprint": "46dfa7f19e888a1162e95b5b2260f9130a1d232e2255f5fde9c64245500ec2fe"
+  }
+}

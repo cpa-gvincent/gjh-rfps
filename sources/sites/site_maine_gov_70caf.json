@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_maine_gov_70caf",
+  "name": "Awarded Bids | Maine Department of Transportation",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.maine.gov/dot/doing-business/awarded-bids",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Maine Department of Transportation",
+    "jurisdiction": {
+      "state": "ME",
+      "level": "State",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.maine.gov/dot/doing-business/awarded-bids",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 2,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.maine.gov/dot/doing-business/awarded-bids"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.maine.gov/dot/doing-business/awarded-bids",
+    "checked_at": "2026-12-02T19:25:16.132Z",
+    "fingerprint": "6d1f96232e4ffd48dd04a2b70caa218db866ab58be4909ad977ed15bf442d118"
+  }
+}

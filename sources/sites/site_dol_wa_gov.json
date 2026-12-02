@@ -1,0 +1,73 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_dol_wa_gov",
+  "name": "Bids and contracts - Washington State Department of Licensing",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://dol.wa.gov/about/bids-and-contracts",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Washington State Department of Licensing",
+    "jurisdiction": {
+      "state": "WA",
+      "level": "State",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://dol.wa.gov/about/bids-and-contracts",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "registration_recommended",
+    "access_basis": "agency offers a vendor list / registration",
+    "registration_required": true,
+    "registration_urls": [
+      "https://pr-webs-vendor.des.wa.gov/"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": "https://licensingexpress.wordpress.com/",
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://dol.wa.gov/about/bids-and-contracts"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://dol.wa.gov/about/bids-and-contracts",
+    "checked_at": "2026-12-02T19:23:29.719Z",
+    "fingerprint": "4edea74c84205b957c7a6c752f6086b75c54848a2db62012754c585073ca71d7"
+  }
+}

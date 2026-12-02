@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_siskiyoucounty_gov",
+  "name": "County Administration for Real Estate Agent Services",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.siskiyoucounty.gov/sites/default/files/fileattachments/county_administration/page/29839/cao_20230601_rfp_realestateagentservices.pdf",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Siskiyou County",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "County",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.siskiyoucounty.gov/sites/default/files/fileattachments/county_administration/page/29839/cao_20230601_rfp_realestateagentservices.pdf",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.siskiyoucounty.gov/sites/default/files/fileattachments/county_administration/page/29839/cao_20230601_rfp_realestateagentservices.pdf"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "non-html document",
+    "http_status": 200,
+    "final_url": "https://www.siskiyoucounty.gov/sites/default/files/fileattachments/county_administration/page/29839/cao_20230601_rfp_realestateagentservices.pdf",
+    "checked_at": "2026-12-02T19:24:58.065Z",
+    "fingerprint": null
+  }
+}
