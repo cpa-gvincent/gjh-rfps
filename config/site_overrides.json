@@ -1,5 +1,6 @@
 {
-  "_comment": "Hand-maintained facts the importer cannot infer from a spreadsheet row. Keyed by host (no www). Applied before health checks. Public facts only.",
+  "_comment": "Hand-maintained facts the importer cannot infer from a spreadsheet row. Keyed by host (no www). Applied before health checks. Public facts only. _allow_multiple_urls: agency keys (e.g. chandleraz.gov) that may keep several listing URLs; by default one best URL per agency.",
+  "_allow_multiple_urls": [],
   "chicago.gov": { "state": "IL", "owner": "City of Chicago", "level": "Municipal" },
   "lhcaz.gov": { "state": "AZ", "owner": "Lake Havasu City", "level": "Municipal" },
   "oxnard.gov": { "state": "CA", "owner": "City of Oxnard", "level": "Municipal" },

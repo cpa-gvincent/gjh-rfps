@@ -113,3 +113,43 @@ test('daily delta runs the site monitor: logs URL/status changes, stores health 
   const s2 = await runDelta({ registry, core, ...live, env: {}, siteChecker: checker });
   assert.equal(s2.sites.changes.length, 0);
 });
+
+test('TSV sheets parse like CSV; exclusion rules reject non-listing pages with a reason', async () => {
+  const { excludeReason, agencyKey, pickBestPerAgency } = await import('../lib/monitor/sites.mjs');
+  const rows = rowsFromCsv('name\turl\nBids, RFPs\thttps://a.test/bids\t\n\nB\thttps://b.test/rfps\t');
+  assert.equal(rows.length, 2); assert.equal(rows[0].name, 'Bids, RFPs'); assert.equal(rows[1].url, 'https://b.test/rfps');
+  const ex = (name, url) => (excludeReason(url, name) || '').split(':')[0];
+  assert.equal(ex('FAR', 'https://www.acquisition.gov/far/subpart-14.2'), 'far_regulation');
+  assert.equal(ex('x', 'https://x.test/files/rfp.pdf'), 'pdf_document');
+  assert.equal(ex('Responses to RFP Questions', 'https://x.test/rfp-q-a-final'), 'qa_response');
+  assert.equal(ex('Closed Bids | City', 'https://x.test/closedbids'), 'archive_page');
+  assert.equal(ex('Bids Prior to February 2025', 'https://x.test/489/Bids-Prior-to-February-2025'), 'archive_page');
+  assert.equal(ex('Awarded Bids', 'https://x.test/dot/awarded-bids'), 'archive_page');
+  assert.equal(ex('Previous Bids & RFPs', 'https://x.test/481/Previous-Bids-RFPs'), 'archive_page');
+  assert.equal(ex('How to build an RFP', 'https://x.test/how-to-build-a-request-for-proposal-rfp/'), 'how_to_guide');
+  assert.equal(ex('NIH', 'https://grants.nih.gov/grants/guide/notice-files/NOT-AI-01-024.html'), 'grant_notice');
+  assert.equal(ex('BIDs - SBS', 'https://www.nyc.gov/site/sbs/neighborhoods/bids.page'), 'nyc_sbs_bid');
+  assert.equal(ex('Explore Bid and RFP', 'https://www.ny.gov/events/dasny-bid-and-rfp-opportunities'), 'event_page');
+  assert.equal(ex('Bid', 'https://x.test/bids.aspx?bidID=66'), 'single_notice');
+  assert.equal(ex('Bid', 'https://x.test/bid_detail_T7_R57.php'), 'single_notice');
+  assert.equal(ex('Invitation for Bids - 2025 Waterline', 'https://x.test/news-and-notices/invitation-for-bids-2025/'), 'single_notice');
+  for (const [n, u] of [['Open Bids', 'https://x.test/474/Open-Bids'], ['Bids & Awards', 'https://x.test/resources/bids_and_awards/index.php'], ['Invitation for Bids', 'https://x.test/WCTB/LbInvitationForBids/Index/abc?page=1'], ['Current Bids', 'https://x.test/bids/']]) assert.equal(excludeReason(u, n), null, n);
+  assert.equal(agencyKey('www.shorelinewa.gov'), 'shorelinewa.gov'); assert.equal(agencyKey('cityofboston.gov'), 'boston.gov'); assert.equal(agencyKey('www.co.dodge.wi.gov'), 'dodge.wi.gov');
+  // same agency, several URLs: healthy + listing-like URL wins; ids stay stable when a sibling is excluded
+  const n = normalizeRows(rowsFromCsv('name,url\nBids,https://www.a.test/business/bids-rfps\nBids CIP,https://www.a.test/capital/construction-bids\nAwarded Bids,https://www.a.test/awarded-bids'));
+  assert.equal(n.excluded.length, 1); assert.deepEqual(Array.from(n.sites.map((s) => s.id)).every((id) => /^site_a_test_[0-9a-f]{5}$/.test(id)), true);
+  const checks = { [n.sites[0].id]: { health: 'needs_browser_check' }, [n.sites[1].id]: { health: 'working' } };
+  const p = pickBestPerAgency(n.sites, checks); assert.equal(p.keep.length, 1); assert.equal(p.keep[0].id, n.sites[1].id); assert.equal(p.dropped.length, 1);
+  assert.equal(pickBestPerAgency(n.sites, checks, { allowMultiple: ['a.test'] }).keep.length, 2);
+  // duplicates across sheets are merged and remember both sheets
+  const two = normalizeRows([{ name: 'A', url: 'https://www.q.test/bids', sheet: 's1' }, { name: 'A', url: 'https://q.test/bids/', sheet: 's2' }]);
+  assert.equal(two.sites.length, 1); assert.deepEqual(Array.from(two.sites[0].sheets), ['s1', 's2']);
+});
+test('generated sources/sites never include an excluded or duplicate-agency URL', async () => {
+  const { agencyKey } = await import('../lib/monitor/sites.mjs');
+  const excl = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'config', 'site_exclusions.json'), 'utf8')).excluded;
+  assert.ok(excl.length > 0 && excl.every((e) => e.reason && e.url));
+  const ids = new Set(R.sites.map((s) => s.id)); for (const e of excl) assert.equal(ids.has(e.id), false, e.id + ' is excluded but still a source');
+  const seen = {}; for (const s of R.sites) { const k = agencyKey(new URL(s.site.original_url).host); (seen[k] ||= []).push(s.id); }
+  for (const [k, v] of Object.entries(seen)) assert.ok(v.length === 1, 'two sources for one agency ' + k + ': ' + v.join(','));
+});
