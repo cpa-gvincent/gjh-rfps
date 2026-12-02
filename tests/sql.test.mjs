@@ -84,3 +84,43 @@ test('public."RFP" compatibility: view shape + opt-in sync inserts/updates only 
   assert.equal((await db.query(`select duedate::text d from public."RFP" where bid_no = 'ZOOM-DR-900001'`)).rows[0].d, '2027-01-04');
   await assert.rejects(asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select rfps.sync_public_rfp()`)));
 });
+
+test('0003: register_document dedupes by sha256, versions changed content, validates the opportunity ref', async () => {
+  const sha = (c) => c.repeat(64);
+  const reg = (doc) => asRole('service_role', {}, () => db.query(`select rfps.register_document($1::jsonb) r`, [JSON.stringify(doc)])).then((x) => x.rows[0].r);
+  const d = { track: 'license', unique_id: 'ZOOM-DR-900001', category: 'pricing', filename: 'Price.xlsx', sha256: sha('a'), storage_path: 'license/pricing/ZOOM-DR-900001/v{version}/Price.xlsx' };
+  const a = await reg(d); assert.equal(a.version, 1); assert.equal(a.duplicate, false); assert.equal(a.storage_path, 'license/pricing/ZOOM-DR-900001/v1/Price.xlsx');
+  assert.equal((await reg(d)).duplicate, true);
+  const b = await reg({ ...d, sha256: sha('b') }); assert.equal(b.version, 2); assert.equal(b.storage_path, 'license/pricing/ZOOM-DR-900001/v2/Price.xlsx');
+  const l = await reg({ track: 'license', unique_id: 'ZOOM-DR-900001', category: 'amendment', filename: 'Addendum.pdf', storage_provider: 'external_link', source_url: 'https://x.test/a.pdf' });
+  assert.equal(l.duplicate, false); assert.equal((await reg({ track: 'license', unique_id: 'ZOOM-DR-900001', category: 'amendment', filename: 'Addendum.pdf', storage_provider: 'external_link', source_url: 'https://x.test/a.pdf' })).duplicate, true);
+  await assert.rejects(reg({ ...d, unique_id: 'NOPE-1', sha256: sha('c') }), /unknown license opportunity/);
+  await assert.rejects(asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select rfps.register_document('{}'::jsonb)`)));
+});
+
+test('0003: details merge by category; RLS allowlist on documents/details; storage bucket private', async () => {
+  const up = (data) => asRole('service_role', {}, () => db.query(`select rfps.upsert_details('license', 'ZOOM-DR-900001', 'contacts', $1::jsonb, 'test')`, [JSON.stringify(data)]));
+  await up({ buyer: 'Sample Buyer' }); await up({ email: 'buyer@example.test' });
+  const det = (await db.query(`select data from rfps.opportunity_details where unique_id = 'ZOOM-DR-900001' and category = 'contacts'`)).rows[0].data;
+  assert.deepEqual(det, { buyer: 'Sample Buyer', email: 'buyer@example.test' });
+  const g = await asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select count(*)::int n from rfps.documents`));
+  assert.equal(g.rows[0].n, 3);
+  const s = await asRole('authenticated', { email: 'someone@example.test' }, () => db.query(`select count(*)::int n from rfps.documents`));
+  assert.equal(s.rows[0].n, 0);
+  await assert.rejects(asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`insert into rfps.documents (track, unique_id, filename) values ('license', 'ZOOM-DR-900001', 'x')`)));
+  await assert.rejects(asRole('anon', {}, () => db.query(`select * from rfps.source_cursors`)));
+  assert.equal((await db.query(`select public from storage.buckets where id = 'rfp-docs'`)).rows[0].public, false);
+});
+
+test('0003: v_pipeline_6mo windows, buckets and ranks; reads only for allowlisted users', async () => {
+  const soon = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  const far = new Date(Date.now() + 400 * 86400000).toISOString().slice(0, 10);
+  await asRole('service_role', {}, () => db.query(`select rfps.ingest_batch(null, 'license', $1::jsonb)`, [JSON.stringify([
+    { unique_id: 'PIPE-SOON', title: 'soon', due_date: soon, status: 'New', fit_score: 50 }, { unique_id: 'PIPE-FAR', title: 'far', due_date: far, status: 'New', fit_score: 99 }])]));
+  const v = await asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select unique_id, month_bucket, urgency_bonus, priority, next_action from rfps.v_pipeline_6mo`));
+  const s = v.rows.find((r) => r.unique_id === 'PIPE-SOON');
+  assert.equal(s.urgency_bonus, 15); assert.equal(s.priority, 65); assert.equal(s.month_bucket, soon.slice(0, 7)); assert.match(s.next_action, /go\/no-go/);
+  assert.ok(!v.rows.some((r) => r.unique_id === 'PIPE-FAR'));
+  const x = await asRole('authenticated', { email: 'someone@example.test' }, () => db.query(`select count(*)::int n from rfps.v_pipeline_6mo`));
+  assert.equal(x.rows[0].n, 0);
+});

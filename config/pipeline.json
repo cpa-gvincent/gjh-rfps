@@ -94,5 +94,49 @@
     "daily_digest": {
       "cron": "0 7 * * *"
     }
+  },
+  "pipeline_6mo": {
+    "horizon_months": 6,
+    "urgency_bonus": [
+      {
+        "within_days": 14,
+        "bonus": 15
+      },
+      {
+        "within_days": 30,
+        "bonus": 10
+      },
+      {
+        "within_days": 60,
+        "bonus": 5
+      }
+    ],
+    "active_project_stages": [
+      "Registered",
+      "Qualified",
+      "Proposal",
+      "PoC",
+      "Negotiation"
+    ],
+    "include_undated_licenses_min_score": 40,
+    "next_action_rules": [
+      {
+        "uid_prefix": "ZOOM-DR-",
+        "status": [
+          "New"
+        ],
+        "text": "Confirm DR approval with Zoom partner team and customer timeline (close/expiry {due})"
+      }
+    ]
+  },
+  "documents": {
+    "storage_provider": "supabase",
+    "bucket": "rfp-docs",
+    "path_template": "{track}/{category}/{unique_id}/v{version}/{filename}",
+    "max_bytes": 52428800,
+    "alternative": {
+      "storage_provider": "r2",
+      "note": "Cloudflare R2; credentials only in n8n credentials / secrets dir"
+    }
   }
 }

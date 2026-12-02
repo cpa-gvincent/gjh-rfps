@@ -1,0 +1,36 @@
+{
+  "schema": "gjh.mailbox.v1",
+  "id": "reqsgjh",
+  "address": "reqsgjh@gmail.com",
+  "provider": "gmail",
+  "status": "pending",
+  "credential_ref": "n8n:Gmail reqsgjh@gmail.com",
+  "query": "newer_than:2d",
+  "labels": [],
+  "feeds": {
+    "intakes": [
+      "portal_email_intake",
+      "email_intake"
+    ],
+    "sources": []
+  },
+  "schedule": {
+    "every_minutes": 30
+  },
+  "n8n": {
+    "generate": true
+  },
+  "notes": [
+    "RFP-sourcing alert mailbox (portal registrations). Pending n8n credential."
+  ],
+  "actions": {
+    "enabled": true,
+    "auth": "gmail_oauth_refresh",
+    "client_id_env": "GMAIL_CLIENT_ID",
+    "client_secret_env": "GMAIL_CLIENT_SECRET",
+    "refresh_token_env": "GMAIL_REFRESH_TOKEN_REQSGJH",
+    "lookback_days_first_run": 3,
+    "max_messages": 200,
+    "download_attachments": true
+  }
+}

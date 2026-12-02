@@ -5,6 +5,8 @@ const COLS = {
   licenses: { table: 'opportunities_license', open: 'v_licenses_open', cols: [['due_date', 'Due'], ['title', 'Title'], ['agency', 'Agency'], ['partner_id', 'Partner'], ['fit_score', 'Score'], ['status', 'Status'], ['source', 'Source']], order: 'due_date.asc.nullslast' },
   projects: { table: 'projects', open: 'v_projects_open', cols: [['last_activity', 'Last activity'], ['title', 'Title'], ['customer', 'Customer'], ['partner_id', 'Partner'], ['stage', 'Stage'], ['fit_score', 'Score'], ['status', 'Status']], order: 'last_activity.desc.nullslast' },
 };
+COLS.pipeline = { table: 'v_pipeline_6mo', open: 'v_pipeline_6mo', cols: [['due_date', 'Due'], ['title', 'Title'], ['org', 'Agency / customer'], ['track', 'Track'], ['priority', 'Priority'], ['next_action', 'Next action'], ['documents', 'Docs']], order: 'month_bucket.asc,priority.desc' };
+const CAT_LABEL = { solicitation: 'Solicitation', amendment: 'Amendments', q_and_a: 'Q&A', pricing: 'Pricing', specs_sow: 'Specs / SOW', forms_certs: 'Forms & certs', submission: 'Our submission', award: 'Award', correspondence: 'Correspondence', other: 'Other' };
 let tab = 'licenses'; let rows = [];
 const $ = (id) => document.getElementById(id);
 const session = () => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; } };
@@ -19,6 +21,40 @@ async function api(path) {
   if (r.status === 401) { sessionStorage.removeItem(SESSION_KEY); show(); throw new Error('session expired'); }
   if (!r.ok) throw new Error('load failed: ' + r.status); return r.json();
 }
+async function signedUrl(path) {   // short-lived link to a private object in rfp-docs (Storage RLS: allowlisted users only)
+  const s = session(); const bucket = C.docsBucket || 'rfp-docs';
+  const r = await fetch(`${C.supabaseUrl}/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, { method: 'POST',
+    headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 300 }) });
+  if (!r.ok) throw new Error('link failed: ' + r.status);
+  const j = await r.json(); const u = j.signedURL || j.signedUrl || '';
+  return u.startsWith('http') ? u : `${C.supabaseUrl}/storage/v1${u}`;
+}
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+async function openDocs(r) {
+  $('docs').hidden = false; $('docs-title').textContent = 'Documents — ' + (r.title || r.unique_id); $('docs-msg').textContent = 'Loading…';
+  $('docs-body').replaceChildren(); $('details-body').replaceChildren();
+  const id = encodeURIComponent(r.unique_id);
+  try {
+    const [docs, details] = await Promise.all([
+      api(`documents?select=id,category,filename,version,storage_provider,storage_path,source_url,fetched_at&unique_id=eq.${id}&order=category,filename,version.desc`),
+      api(`opportunity_details?select=category,data,updated_at&unique_id=eq.${id}&order=category`)]);
+    $('docs-msg').textContent = docs.length ? `${docs.length} document(s)` : 'No documents captured yet.';
+    const byCat = {}; for (const d of docs) (byCat[d.category] ||= []).push(d);
+    for (const cat of Object.keys(CAT_LABEL)) if (byCat[cat]) {
+      const box = el('section', null, 'doc-cat'); box.append(el('h3', CAT_LABEL[cat] + ` (${byCat[cat].length})`)); const ul = el('ul');
+      for (const d of byCat[cat]) {
+        const li = el('li'); const b = el('button', `${d.filename} v${d.version}`, 'linkish'); b.type = 'button';
+        b.addEventListener('click', async () => {
+          try { const u = d.storage_provider === 'external_link' ? d.source_url : await signedUrl(d.storage_path); if (/^https:\/\//.test(u)) window.open(u, '_blank', 'noopener,noreferrer'); }
+          catch (e) { $('docs-msg').textContent = e.message; }
+        });
+        li.append(b, el('span', ' ' + String(d.fetched_at || '').slice(0, 10), 'muted')); ul.append(li);
+      }
+      box.append(ul); $('docs-body').append(box);
+    }
+    for (const det of details) for (const [k, v] of Object.entries(det.data || {})) { $('details-body').append(el('dt', `${det.category}: ${k}`), el('dd', typeof v === 'string' ? v : JSON.stringify(v))); }
+  } catch (e) { $('docs-msg').textContent = e.message; }
+}
 const configured = () => /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(C.supabaseUrl || '') && !/^REPLACE/.test(C.supabaseAnonKey || '') && (C.supabaseAnonKey || '').length > 20;
 function show() {
   if (!configured()) { $('login').hidden = true; $('list').hidden = true; $('notconfigured').hidden = false; return; }
@@ -27,19 +63,35 @@ function show() {
 }
 async function load() {
   const t = COLS[tab]; const src = $('open-only').checked ? t.open : t.table;
-  const select = ['unique_id', 'link', ...t.cols.map(([c]) => c)].join(',');
+  const select = ['unique_id', 'link', ...(tab === 'pipeline' ? ['month_bucket'] : []), ...t.cols.map(([c]) => c)].join(',');
   try { rows = await api(`${src}?select=${select}&order=${t.order}&limit=2000`); } catch (e) { $('count').textContent = e.message; rows = []; }
   const partners = [...new Set(rows.map((r) => r.partner_id).filter(Boolean))].sort();
   const sel = $('partner'); const keep = sel.value; sel.replaceChildren(new Option('All', ''), ...partners.map((p) => new Option(p, p))); sel.value = partners.includes(keep) ? keep : '';
   render();
 }
+function headRow(t) { const hr = el('tr'); for (const [, label] of t.cols) hr.append(el('th', label)); hr.append(el('th', '')); return hr; }
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function render() {
   const t = COLS[tab]; const q = $('q').value.trim().toLowerCase(); const p = $('partner').value;
   const vis = rows.filter((r) => (!p || r.partner_id === p) && (!q || t.cols.some(([c]) => String(r[c] ?? '').toLowerCase().includes(q))));
-  const hr = document.createElement('tr'); for (const [, label] of t.cols) { const th = document.createElement('th'); th.textContent = label; hr.append(th); }
-  $('thead').replaceChildren(hr);
+  $('grid').hidden = tab === 'pipeline'; $('pipeline').hidden = tab !== 'pipeline';
+  if (tab === 'pipeline') {
+    const groups = new Map(); for (const r of vis) { const k = r.month_bucket || 'undated'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+    $('pipeline').replaceChildren(...[...groups.keys()].sort((a, b) => (a === 'undated') - (b === 'undated') || a.localeCompare(b)).map((k) => {
+      const sec = el('section', null, 'month'); const label = k === 'undated' ? 'Undated (active)' : `${MONTHS[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}`;
+      sec.append(el('h2', `${label} — ${groups.get(k).length}`));
+      const tbl = el('table'); const th = el('thead'); th.append(headRow(t)); const tb = el('tbody'); tb.append(...groups.get(k).map((r) => rowEl(t, r))); tbl.append(th, tb); sec.append(tbl);
+      return sec;
+    }));
+    $('count').textContent = `${vis.length} in the next 6 months`; return;
+  }
+  $('thead').replaceChildren(headRow(t));
+  $('tbody').replaceChildren(...vis.map((r) => rowEl(t, r)));
+  $('count').textContent = `${vis.length} of ${rows.length}`;
+}
+function rowEl(t, r) {
   const today = new Date().toISOString().slice(0, 10);
-  $('tbody').replaceChildren(...vis.map((r) => {
+  {
     const tr = document.createElement('tr');
     for (const [c] of t.cols) {
       const td = document.createElement('td'); const v = r[c] ?? '';
@@ -48,9 +100,9 @@ function render() {
       if (c === 'due_date' && v) { const days = (Date.parse(v) - Date.parse(today)) / 864e5; if (days >= 0 && days <= 14) td.className = 'soon'; }
       tr.append(td);
     }
+    const db = el('button', 'Documents', 'linkish'); db.type = 'button'; db.addEventListener('click', () => openDocs(r)); const td = el('td'); td.append(db); tr.append(td);
     return tr;
-  }));
-  $('count').textContent = `${vis.length} of ${rows.length}`;
+  }
 }
 let pendingEmail = '';
 document.addEventListener('DOMContentLoaded', () => {
@@ -67,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => {
     tab = b.dataset.tab; for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-pressed', String(x === b)); load();
   });
+  $('docs-close').addEventListener('click', () => { $('docs').hidden = true; });
   $('q').addEventListener('input', render); $('partner').addEventListener('change', render); $('open-only').addEventListener('change', load);
   show();
 });

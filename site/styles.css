@@ -14,3 +14,11 @@ td.soon { background: var(--warn); font-weight: 600; }
 a { color: var(--accent); }
 footer { padding: 1rem 1.25rem; color: var(--muted); font-size: .8rem; }
 :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.month h2 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+#docs { position: fixed; top: 0; right: 0; width: min(520px, 100%); height: 100%; overflow: auto; background: #fff; border-left: 1px solid #ccc; padding: 1rem; box-shadow: -4px 0 12px rgba(0,0,0,.08); }
+.docs-head { display: flex; justify-content: space-between; align-items: center; }
+.doc-cat h3 { font-size: .95rem; margin: .8rem 0 .2rem; }
+.linkish { background: none; border: 0; color: #0645ad; cursor: pointer; padding: 0; text-decoration: underline; font: inherit; }
+.muted { color: #666; font-size: .85em; }
+#details-body dt { font-weight: 600; margin-top: .4rem; }
+#details-body dd { margin: 0 0 0 .8rem; }

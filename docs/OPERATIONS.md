@@ -62,3 +62,41 @@ Before activating: attach Gmail (george@ and, for BidPrime, consult@), ClickUp, 
 - Access self-hosted application "GJH RFPs" on `rfps.gjh-inc.com`; policy "George only" (allow email george@gjh-inc.com), one-time PIN login.
 - The `*.pages.dev` hostname is NOT behind Access; it only serves the static shell (no data; data is behind Supabase RLS).
 - Site shows "Not configured yet" until `site/config.js` has the Supabase anon key; then `npm test && npm run deploy:pages`.
+
+## Daily delta (GitHub Actions)
+
+Workflow: `.github/workflows/daily-delta.yml`. It runs daily at 12:00 UTC (06:00 CST, 07:00 CDT) and on manual dispatch. A manual run is a dry run unless you untick the box.
+
+- **Local dry run:** `node scripts/run-delta.mjs --local --dry-run --messages <dir-of-message-json>`. It needs no secrets.
+- **Live run:** needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Migration `0003` must be applied first, and `rfps` must be in the exposed schemas.
+- **Job summary:** shows counts (new / changed / closed / reopened / unchanged), each source's status and skip reason, document counts, and the first 50 delta rows. The summary is visible to anyone with read access to the repo, so keep the repo private.
+- **Concurrency:** group `gjh-rfps-daily-delta`, and runs never overlap. SAM.gov is limited to 1 call per day from Actions.
+
+### GitHub Actions secrets
+
+Add these under **Settings → Secrets and variables → Actions**, or in the `production` environment. Never commit them or paste them into issues.
+
+| Secret | Required | Used for |
+|---|---|---|
+| `SUPABASE_URL` | yes | `https://ocfumwfeqccdwoawqlmg.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | yes | Service role / secret key: writes via `rpc/ingest_batch` and `register_document`, and Storage uploads. Never the anon key. |
+| `GMAIL_CLIENT_ID` | for mail | One Google OAuth client (Desktop or Web) with scope `https://www.googleapis.com/auth/gmail.readonly`. |
+| `GMAIL_CLIENT_SECRET` | for mail | Client secret of that OAuth client. |
+| `GMAIL_REFRESH_TOKEN_GEORGE` | for george@ | Refresh token for george@gjh-inc.com (read-only scope). |
+| `GMAIL_REFRESH_TOKEN_CONSULT` | for consult@ (BidPrime) | Refresh token for consult@gjh-inc.com. |
+| `GMAIL_REFRESH_TOKEN_PROJ` | for proj@ | Refresh token for proj@gjh-inc.com. |
+| `GMAIL_REFRESH_TOKEN_REQSGJH` | for reqsgjh@ | Refresh token for reqsgjh@gmail.com (the OAuth app must allow external/test users). |
+| `SAM_API_KEY` | for SAM.gov | Personal SAM.gov API key (10/day). |
+
+How a mailbox maps to its secrets:
+- `config/mailboxes/<id>.json → actions.{client_id_env, client_secret_env, refresh_token_env}`.
+- **New mailbox:** add the JSON file, add a `GMAIL_REFRESH_TOKEN_<ID>` secret, and add one `env:` line in `daily-delta.yml`.
+
+How a source with a login maps to its secret:
+- `auth.credential_ref = "gh:<SECRET_NAME>"` means the runner reads `process.env.<SECRET_NAME>`. Add the matching `env:` line in the workflow.
+- `n8n:<name>` refs are only usable inside n8n.
+- `vault:<name>` refs are only usable by a human-mediated or browser runner.
+
+Missing secrets never fail the job: that target is skipped and the summary says which secret is missing.
+
+Google Workspace alternative (gjh-inc.com mailboxes only): a service account with domain-wide delegation (`gmail.readonly`) would replace the three gjh-inc.com refresh tokens. It is not implemented yet; refresh tokens are simpler to start with.

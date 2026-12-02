@@ -41,3 +41,26 @@ test('daily digest builds', async () => {
   const { out } = await runNode('daily_digest', 'Build Digest HTML', { named: { 'Read Opportunities': L, 'Read Projects': P } });
   assert.match(out[0].subject, /Opp Pipeline/);
 });
+test('mailbox intakes: one generated workflow per mailbox with n8n.generate (credential by name only), none for george', () => {
+  const ls = fs.readdirSync(dir).filter((f) => f.startsWith('mailbox_')).sort();
+  assert.deepEqual(ls, ['mailbox_consult.json', 'mailbox_proj.json', 'mailbox_reqsgjh.json']);
+  const wf = JSON.parse(fs.readFileSync(path.join(dir, 'mailbox_consult.json'), 'utf8'));
+  const trig = wf.nodes.find((n) => n.name === 'Mail Trigger');
+  assert.equal(trig.type, 'n8n-nodes-base.gmailTrigger'); assert.match(trig.parameters.filters.q, /bidprime\.com/);
+  assert.match(wf.nodes.find((n) => n.name === 'Setup Note').parameters.content, /Gmail consult@gjh-inc\.com/);
+  const proj = JSON.parse(fs.readFileSync(path.join(dir, 'mailbox_proj.json'), 'utf8'));
+  assert.ok(proj.nodes.some((n) => n.name === 'Upsert Projects') && proj.nodes.some((n) => n.name === 'Upsert Licenses'));
+  for (const k of Object.keys(pipe.n8n.workflow_ids)) assert.ok(!k.startsWith('mailbox_'), 'mailbox workflows are not deployed until approved');
+});
+test('mailbox intake node routes BidPrime mail via Mail Trigger', async () => {
+  const { BIDPRIME } = await import('./fixtures/synthetic.mjs');
+  const m = Object.values(BIDPRIME)[0]; const msg = Array.isArray(m) ? m[0] : m;
+  const { out } = await runNode('mailbox_consult', 'Route + Parse + Score (license)', { named: { 'Mail Trigger': [msg], 'Read Existing Licenses': [] } });
+  assert.ok(out.some((r) => r._kind === 'row' && /^BP-/.test(r.UniqueID)));
+});
+test('document capture workflow: classify -> register (rpc) -> upload to rfp-docs', () => {
+  const wf = JSON.parse(fs.readFileSync(path.join(dir, 'document_capture.json'), 'utf8'));
+  const names = wf.nodes.map((n) => n.name);
+  for (const n of ['Gmail Trigger', 'Classify + Plan Documents', 'Register Document', 'Merge Plan + Result', 'Upload to Storage']) assert.ok(names.includes(n), n);
+  assert.match(wf.nodes.find((n) => n.name === 'Upload to Storage').parameters.url, /storage\/v1\/object\/rfp-docs\//);
+});

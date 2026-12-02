@@ -16,3 +16,8 @@ create table public.customers (id text primary key);
 create table public.profiles (id uuid primary key);
 insert into public."RFP" (title, bid_no) values ('existing row', 'legacy-1');
 grant select on public."RFP" to authenticated;
+-- minimal Supabase Storage stand-in (TEST ONLY)
+create schema if not exists storage;
+create table if not exists storage.buckets (id text primary key, name text not null, public boolean default false);
+create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text);
+alter table storage.objects enable row level security;

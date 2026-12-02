@@ -189,3 +189,113 @@ Nothing here assumes GJH_platform internals. Once it is readable, check:
 - Supabase conventions: schema naming, migration filename style (`NNNN_` vs timestamp), auth and `profiles` usage. gjhtest's `profiles`, `users` and `handle_new_user` suggest a Supabase starter, so we could reuse `public.profiles` for roles instead of `rfps.app_users`.
 - Cloudflare setup (Pages vs Workers, env naming) and CI actions versions.
 Any differences will be listed in a follow-up PR.
+
+## 13. Parameter-centric intake v2: mailboxes, login sites, documents, 6-month pipeline (t18u)
+
+George's requirement: emails are added for RFP sourcing; websites are added with credentials and their RFPs are retrieved; documents (the RFP itself and related details) are saved by category; and there is a next-6-months pipeline of what to obtain and work on. Everything stays **configuration, not code**.
+
+```mermaid
+flowchart LR
+  subgraph Registry["Registry (git, no secrets)"]
+    MB["config/mailboxes/*.json<br/>gjh.mailbox.v1"]
+    SR["sources/*.json<br/>gjh.source.v1 + auth + fetch + terms"]
+    PT[partners/*.json]
+  end
+  subgraph Secrets["Credential stores (never git / DB)"]
+    NC[n8n credentials<br/>by NAME]
+    VA[Grok Bot vault<br/>by entry name]
+  end
+  MB -->|"n8n/build.py: one intake per mailbox"| MI[OPB - Mailbox Intake: address]
+  MB & SR -->|"daily 12:00 UTC"| GHA["GitHub Actions daily-delta<br/>scripts/run-delta.mjs (secrets = Actions secrets)"]
+  GHA --> CORE
+  SR -->|fetch.mode api / rss / export| FW[OPB fetch workflows]
+  SR -->|fetch.mode browser + terms.automation=allowed| BR["Browser runner (interface; Playwright worker later)"]
+  NC -. credential_ref .-> MI & FW
+  VA -. credential_ref .-> BR
+  MI & FW & BR --> CORE["core/: route, parse, normalize, score, merge<br/>+ classifyDocument, documentsForMessage, pipeline6mo"]
+  CORE -->|rpc/ingest_batch| OPP[(rfps.opportunities_license / projects)]
+  CORE -->|"rpc/register_document (sha256 dedupe, versioning)"| DOC[(rfps.documents)]
+  CORE -->|rpc/upsert_details| DET[(rfps.opportunity_details)]
+  MI -->|attachments, links| ST[["Supabase Storage private bucket rfp-docs<br/>{track}/{category}/{unique_id}/v{version}/{filename}"]]
+  ST --- DOC
+  OPP & DOC & DET --> V6[rfps.v_pipeline_6mo]
+  V6 --> SITE["rfps.gjh-inc.com<br/>Licenses, Projects, Pipeline (6 months), Documents panel"]
+```
+
+### 13.1 Mailboxes as config (`config/mailboxes/*.json`, schema `gjh.mailbox.v1`)
+- **Fields:** `id`, `address`, `provider` (gmail / imap / outlook), `status` (active / pending / disabled), `credential_ref` (the **name** of an n8n credential, never a secret), `query` (extra provider search), `labels`, `feeds` (intakes and/or source ids it serves), `schedule.every_minutes`, `n8n.generate`.
+- **Seeded mailboxes:**
+
+  | Mailbox | Status | Role |
+  |---|---|---|
+  | `george@gjh-inc.com` | active | Already served by the three existing intakes, so `generate: false`. |
+  | `consult@gjh-inc.com` | pending credential | BidPrime account mailbox. |
+  | `proj@gjh-inc.com` | pending | Project / partner mail. |
+  | `reqsgjh@gmail.com` | pending | RFP-sourcing alerts. |
+- `n8n/build.py` emits `n8n/workflows/mailbox_<id>.json` ("OPB - Mailbox Intake: <address>") for every mailbox with `generate: true`. Each one has a provider trigger (Gmail / IMAP / Outlook) carrying the credential **name**, a query derived from the sources it feeds, and one branch per track using the shared core.
+- `deploy.py` only deploys keys listed in `config/pipeline.json → n8n.workflow_ids`, so a mailbox goes live only after George adds the credential in n8n and the key is added there (human step).
+- **Adding a mailbox** = one JSON file + an n8n credential with the same name. No code change.
+
+### 13.2 Websites with login as config (extends `gjh.source.v1`)
+| Block | Fields |
+|---|---|
+| `auth` | `method` (none / form / sso / api_key / oauth), `credential_ref` (`n8n:<credential name>` or `vault:<Grok Bot vault entry>`), `login_url`, `mfa` (bool) |
+| `fetch` | `mode` (email / api / rss / export / browser), `search_urls` / `params`, `pagination`, `rate_limit`, `document_selectors` |
+| `terms` | `tos_url`, `automation` (allowed / alerts_only / export_only / prohibited / unknown), `reviewed_on`, `notes` |
+
+- **Credentials never live in git or in Supabase plaintext.** The database stores only `credential_ref`, inside `rfps.sources.config`. The registry validator rejects secret-looking values (long random tokens, `password` / `secret` / `token` keys holding values, `sb_secret_`, JWTs).
+- **Runners** (`lib/runners/`): `email`, `api`, `rss` and `export` are planned through n8n. `browser` is an **interface stub** whose real worker (Playwright on a separate host, credentials fetched by reference at run time) comes later. The runner refuses any source whose `terms.automation` is not `allowed`, and it honours `rate_limit`.
+- **BidPrime** is `fetch.mode: email` (saved-search alerts) with `export` (CSV add-on) as fallback and `terms.automation: alerts_only`. It is never scraped.
+- **Adding a login site** = copy `docs/templates/source_login_portal.json` into `sources/`, set `auth`, `fetch` and `terms`, and create the credential in n8n or the vault under the referenced name.
+
+### 13.3 Documents and details by category (migration 0003, schema `rfps`, additive)
+- **Category enum** `rfps.doc_category`: solicitation, amendment, q_and_a, pricing, specs_sow, forms_certs, submission, award, correspondence, other.
+- **`rfps.documents`:**
+  - Columns: `id`, `track`, `unique_id` (validated by trigger against the license or project table, since one FK cannot span two tables), `category`, `filename`, `mime`, `size_bytes`, `sha256`, `storage_provider` (supabase / r2 / external_link), `storage_path`, `source_url`, `source_message_id`, `fetched_at`, `version`.
+  - Unique `(unique_id, sha256)` gives dedupe; the version increments per `(unique_id, category, filename)` when the content changes.
+- **`rfps.opportunity_details`:** one jsonb row per `(track, unique_id, category)`. Category enum `rfps.detail_category`: contacts, dates, requirements, evaluation, set_aside, licenses, pricing, other. Upserted by merge, with source and timestamp.
+- **RPCs (service role only):** `rfps.register_document(...)` (dedupe and version) and `rfps.upsert_details(...)`. **RLS** is the same allowlist model: authenticated users on `rfps.app_users` may `SELECT`; nobody but the service role writes.
+- **Storage:** Supabase Storage **private** bucket `rfp-docs`, path `{track}/{category}/{unique_id}/v{version}/{filename}`.
+  - Storage policy: allowlisted users may read objects in `rfp-docs`. The site uses short-lived signed URLs; uploads use the service role.
+  - Cloudflare R2 is the documented alternative (`storage_provider = r2`). Its credentials stay in `secrets/` and n8n credentials.
+- **Classifier** (`core/85_documents.js`, n8n-portable): category from filename, subject and the first text of the document, using ordered regex rules (award beats amendment beats Q&A ...), plus a `safeFilename` and `storagePath` builder and sha256 dedupe in `dedupeDocuments`.
+  - `documentsForMessage(msg, attachments)` routes the message through the registry to find the opportunity `unique_id` and returns upload plans.
+  - The `OPB - Document Capture` workflow (generated, inactive, not in `workflow_ids` yet) downloads Gmail attachments, classifies them, uploads them to Storage, and calls `register_document`.
+
+### 13.4 Six-month pipeline
+- **Core** `pipeline6mo(rows, now)` keeps open license rows and open project rows whose due or expected date falls in `[today, today + 6 months)`, plus **undated active projects** (Registered / Qualified / Proposal / PoC stage).
+  - It ranks them by `priority = FitScore + urgency bonus` (≤14 days +15, ≤30 days +10, ≤60 days +5) and buckets them by month (Dec 2026 – May 2027), with "Undated (active)" as the last bucket.
+  - It derives a `next_action`, for example "Submit RFP response by 2027-01-04" or "Follow up on Zoom DR approval".
+- **SQL** `rfps.v_pipeline_6mo` (`security_invoker`) is the same rule set for the site.
+- **Site:** new "Pipeline (6 months)" tab (monthly sections) and a Documents panel per opportunity (documents by category with signed links, plus details).
+- **Current list:** `/workspace/gjh-rfps-arch/pipeline_6mo.md`, generated from the local store and kept out of git because it holds real data.
+
+### 13.5 Daily delta in the repo (GitHub Actions, primary scheduler; n8n optional)
+All intake / fetch / classify / ingest code lives in this repo:
+- `core/` holds the logic.
+- `lib/runners/` holds the fetch adapters: Gmail REST, SAM.gov, plus RSS / export / browser stubs.
+- `lib/delta/` holds the orchestrator and state.
+
+`.github/workflows/daily-delta.yml` runs `npm ci && npm test && node scripts/run-delta.mjs` every day at 12:00 UTC (06:00 CST) and on `workflow_dispatch` (dry run by default). It uses `concurrency: gjh-rfps-daily-delta` with no cancel and Node 22.
+
+1. **Plan.** Every mailbox and non-email source is passed through the runner interface. A target is skipped, with its reason written to the job summary, when it is disabled, its terms are not allowed, its secret is missing, or its budget is used up.
+2. **Fetch since cursor.** Cursors live in `rfps.source_cursors`: Gmail `after:<epoch>`, SAM `postedFrom` = last ok date. SAM.gov is capped at **1 call/run and 1/day** (`sources/sam_gov.json → rate_limit.budget.github_daily_delta`; the total with n8n monitor 1 + change detection 2 + reserve 6 stays ≤ 10/day). The budget is counted even when a call fails.
+3. **Pipeline.** `core.runPipeline` (same code as n8n) does route, parse, normalize, filter, merge and score.
+4. **Delta.** `core.computeDelta` compares content hashes (volatile fields excluded) with `rfps.opportunity_hashes` and classifies each row as new / changed / closed / reopened / unchanged. On the first run the current store is used as the baseline.
+5. **Write.** Only delta rows go through `rpc/ingest_batch`; matching change_log rows are written too.
+6. **Documents.** Attachments are downloaded, sha256-hashed, registered through `rpc/register_document` (dedupe and versioning), and then uploaded to `rfp-docs`. Document links are registered as `external_link`.
+7. **Persist and report.** The run records `rfps.runs`, `rfps.source_runs`, cursors and hashes, then writes a markdown summary to `$GITHUB_STEP_SUMMARY`.
+
+Run modes:
+- `--dry-run` reads only: it writes nothing and spends no SAM budget.
+- `--local` uses the JSON store and state under `data/`.
+- `--only` limits the run to the listed targets.
+
+Secrets come only from GitHub Actions secrets (see `docs/OPERATIONS.md#github-actions-secrets`). n8n stays optional and complementary; enable only one writer per mailbox to avoid double polling (it is idempotent anyway).
+
+### 13.6 What stays human-approved
+- Adding n8n credentials and activating mailbox / document workflows.
+- Applying `apply_03_documents_pipeline.sql`.
+- Creating the Storage bucket (included in 0003, guarded).
+- Redeploying the site.
+- Any portal login automation; that requires `terms.automation: allowed`, recorded with the date it was reviewed.

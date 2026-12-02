@@ -21,7 +21,9 @@
     "db:seed": "OPB_STORE=supabase node scripts/seed-supabase.mjs",
     "db:push": "supabase db push",
     "serve": "npx --no-install wrangler pages dev site --port 8788",
-    "deploy:pages": "wrangler pages deploy site --project-name gjh-rfps --branch main"
+    "deploy:pages": "wrangler pages deploy site --project-name gjh-rfps --branch main",
+    "delta": "node scripts/run-delta.mjs",
+    "delta:dry": "node scripts/run-delta.mjs --dry-run"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",

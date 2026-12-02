@@ -20,3 +20,6 @@ npm run db:seed:dry      # what would be loaded into Supabase
 
 ## Add a source or partner
 Copy the closest `sources/*.json` (or `partners/*.json`), set `match`, `parser`, `intake`, `uid.template`; add a parser + synthetic fixture only for a new format; `npm test`.
+
+## Daily delta (GitHub Actions)
+`.github/workflows/daily-delta.yml` runs `scripts/run-delta.mjs` every day at 12:00 UTC (06:00 CST). It fetches each configured mailbox and API source since its last cursor, computes the new / changed / closed delta by content hash, ingests the delta into Supabase, files documents by category into Storage, and posts a job summary. The required secrets are listed in `docs/OPERATIONS.md#github-actions-secrets`. Mailboxes live in `config/mailboxes/*.json`; login sites in `sources/*.json` (`auth` / `fetch` / `terms`, see `docs/RUNNERS.md`).

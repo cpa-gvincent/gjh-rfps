@@ -17,3 +17,6 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# live seed SQL (real data; lives under /workspace/gjh-rfps-arch, never commit)
+apply_02*.sql

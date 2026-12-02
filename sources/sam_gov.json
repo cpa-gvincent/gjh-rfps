@@ -41,7 +41,8 @@
     "budget": {
       "sam_gov_monitor": 1,
       "change_detection": 2,
-      "reserve": 7
+      "github_daily_delta": 1,
+      "reserve": 6
     }
   },
   "url": "https://sam.gov",
@@ -50,5 +51,25 @@
     "optimal_intake_method": "API (primary). Daily n8n HTTP pull by NAICS+ptype; diff stored fields for changes. Use Bidspeed/MyBidMatch email only as fallback until key exists.",
     "api_verification": "Verified on open.gsa.gov: api_key + postedFrom/postedTo (MM/dd/yyyy, max 1-yr window) required; limit<=1000; ptype/ncode/solnum/noticeid/rdlfrom filters; returns latest version only; active notices refreshed daily. Limits: 10/day personal key w/o SAM role, 1000/day with role or non-federal system account.",
     "credentials_needed": "SAM.gov user login -> Account Details -> generate Public API Key (needs SAM.gov role for 1000/day); renew expired entity registration at SAM.gov"
+  },
+  "auth": {
+    "method": "api_key",
+    "credential_ref": "n8n:SAM.gov API key",
+    "login_url": "",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "api"
+  },
+  "terms": {
+    "tos_url": "https://open.gsa.gov/api/get-opportunities-public-api/",
+    "automation": "allowed",
+    "reviewed_on": "2026-12-01",
+    "notes": "Public API with key; respect daily rate budget."
+  },
+  "actions": {
+    "secret_env": "SAM_API_KEY",
+    "max_calls_per_run": 1,
+    "budget_key": "github_daily_delta"
   }
 }

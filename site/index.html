@@ -14,6 +14,7 @@
     <nav aria-label="Tracks">
       <button type="button" data-tab="licenses" aria-pressed="true">Licenses</button>
       <button type="button" data-tab="projects" aria-pressed="false">Projects</button>
+      <button type="button" data-tab="pipeline" aria-pressed="false">Pipeline (6 months)</button>
     </nav>
     <span id="who" class="who"></span>
   </header>
@@ -36,11 +37,19 @@
         <label>Partner <select id="partner"><option value="">All</option></select></label>
         <span id="count" role="status"></span>
       </div>
-      <table>
+      <table id="grid">
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
       </table>
+      <div id="pipeline" hidden></div>
     </section>
+    <aside id="docs" hidden aria-labelledby="docs-title">
+      <div class="docs-head"><h2 id="docs-title">Documents</h2> <button type="button" id="docs-close">Close</button></div>
+      <p id="docs-msg" role="status"></p>
+      <div id="docs-body"></div>
+      <h3>Details</h3>
+      <dl id="details-body"></dl>
+    </aside>
   </main>
   <footer>Read-only view. Status edits arrive in phase 5. Data: Supabase schema <code>rfps</code>.</footer>
 </body>
