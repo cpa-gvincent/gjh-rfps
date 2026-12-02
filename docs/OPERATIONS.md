@@ -55,3 +55,10 @@ Before activating: attach Gmail (george@ and, for BidPrime, consult@), ClickUp, 
 - Wrong track/type: `PROJECT_RULES` and `reclassify` in `core/`.
 - Duplicates: add a stable `PartnerRef` or `Sol#` so alias keys match.
 - BidPrime pointer rows (`BP-EML-…`): the alert format changed — capture a sample (sanitised) and update `PARSERS.bidprime_alert`.
+
+## Cloudflare state (set up 2026-12-01, America/Chicago)
+- Pages project `gjh-rfps` (direct upload, production branch `main`), first deployment of `site/` from local branch `feat/architecture-phase1`. URL: https://gjh-rfps.pages.dev
+- Custom domain `rfps.gjh-inc.com` attached; proxied CNAME `rfps -> gjh-rfps.pages.dev` in zone gjh-inc.com. No other DNS records changed.
+- Access self-hosted application "GJH RFPs" on `rfps.gjh-inc.com`; policy "George only" (allow email george@gjh-inc.com), one-time PIN login.
+- The `*.pages.dev` hostname is NOT behind Access; it only serves the static shell (no data; data is behind Supabase RLS).
+- Site shows "Not configured yet" until `site/config.js` has the Supabase anon key; then `npm test && npm run deploy:pages`.
