@@ -19,7 +19,9 @@ async function api(path) {
   if (r.status === 401) { sessionStorage.removeItem(SESSION_KEY); show(); throw new Error('session expired'); }
   if (!r.ok) throw new Error('load failed: ' + r.status); return r.json();
 }
+const configured = () => /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(C.supabaseUrl || '') && !/^REPLACE/.test(C.supabaseAnonKey || '') && (C.supabaseAnonKey || '').length > 20;
 function show() {
+  if (!configured()) { $('login').hidden = true; $('list').hidden = true; $('notconfigured').hidden = false; return; }
   const s = session(); $('login').hidden = !!s; $('list').hidden = !s; $('who').textContent = s ? s.user?.email || '' : '';
   if (s) load();
 }
