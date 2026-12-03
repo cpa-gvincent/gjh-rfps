@@ -8,3 +8,8 @@ CLOUDFLARE_ACCOUNT_ID=replace-from-secret-store
 CLOUDFLARE_API_TOKEN=replace-from-secret-store
 N8N_BASE_URL=https://automation.gjh-inc.com
 # n8n API key: keep in secrets/n8n_api_key (gitignored), never here
+# Viewer API — Cloudflare Pages secrets only. Placeholders here; never a real service key, Access AUD tag, or JWT.
+CF_ACCESS_TEAM_DOMAIN=gjh-inc.cloudflareaccess.com
+CF_ACCESS_AUD=replace-from-the-GJH-RFPs-Access-app
+VIEWER_EMAILS=george@gjh-inc.com,consult@gjh-inc.com,jasmine@gjh-inc.com
+SUPABASE_SERVICE_ROLE_KEY=replace-in-local-secret-file-only

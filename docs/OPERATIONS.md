@@ -24,8 +24,10 @@ Agents prepare and validate; George approves every live operation (see `AGENTS.m
 2. Put the anon/publishable key in `site/config.js` (public by design) and run `npm test`.
 3. Cloudflare: create Pages project `gjh-rfps`; scoped token (Pages Edit) via env; `npm run deploy:pages`.
 4. Attach custom domain `rfps.gjh-inc.com` in Pages (creates the proxied CNAME). Do not touch MX/SPF/TXT records of `gjh-inc.com`.
-5. Zero Trust → Access → self-hosted application `rfps.gjh-inc.com`, policy: emails `george@gjh-inc.com` (+ named users).
-6. Verify: anonymous request → Access login; signed-in non-allowlisted email → empty lists; George → both tracks.
+5. Zero Trust → Access → self-hosted application `rfps.gjh-inc.com`, policy: emails `george@gjh-inc.com`, `consult@gjh-inc.com`, `jasmine@gjh-inc.com` (one-time PIN). Copy the application's AUD tag; do not commit it.
+6. Pages secrets (production only, never in git): `CF_ACCESS_TEAM_DOMAIN=gjh-inc.cloudflareaccess.com`, `CF_ACCESS_AUD` (the AUD tag), `VIEWER_EMAILS=george@gjh-inc.com,consult@gjh-inc.com,jasmine@gjh-inc.com`, `SUPABASE_URL`, `SUPABASE_SCHEMA=rfps`, `SUPABASE_SERVICE_ROLE_KEY`. The service key is the same class of secret as the GitHub Actions service key. Placeholders live in `.dev.vars.example` only.
+7. `npm run deploy:pages` from the repo root uploads `site/` and the Pages Functions in `functions/` (`functions/api/[[path]].js` → `lib/viewer-api.mjs`). Do not redeploy, and do not set those secrets, unless George asks for that step.
+8. Verify: anonymous request → Access email PIN; an Access user on `VIEWER_EMAILS` sees Licenses, Projects, Pipeline, and Sources with no second sign-in; an Access user who is not on `VIEWER_EMAILS` gets 403; george@ can open Admin sign-in and complete Supabase OTP. `*.pages.dev` is not behind Access and must not receive the service key.
 
 ## n8n workflows (https://automation.gjh-inc.com) — all deployed INACTIVE
 | Workflow | ID | Schedule (America/Chicago) |
@@ -59,9 +61,9 @@ Before activating: attach Gmail (george@ and, for BidPrime, consult@), ClickUp, 
 ## Cloudflare state (set up 2026-12-01, America/Chicago)
 - Pages project `gjh-rfps` (direct upload, production branch `main`), first deployment of `site/` from local branch `feat/architecture-phase1`. URL: https://gjh-rfps.pages.dev
 - Custom domain `rfps.gjh-inc.com` attached; proxied CNAME `rfps -> gjh-rfps.pages.dev` in zone gjh-inc.com. No other DNS records changed.
-- Access self-hosted application "GJH RFPs" on `rfps.gjh-inc.com`; policy "George only" (allow email george@gjh-inc.com), one-time PIN login.
-- The `*.pages.dev` hostname is NOT behind Access; it only serves the static shell (no data; data is behind Supabase RLS).
-- Site shows "Not configured yet" until `site/config.js` has the Supabase anon key; then `npm test && npm run deploy:pages`.
+- Access self-hosted application "GJH RFPs" on `rfps.gjh-inc.com`; one-time PIN login. Viewers who pass Access and are on `VIEWER_EMAILS` read lists through `/api/*` and do not get a second Supabase OTP. Admin/dev (george@) uses the collapsed Admin sign-in (Supabase OTP / magic link).
+- The `*.pages.dev` hostname is NOT behind Access. Do not give it the service key. The viewer API refuses to run without `SUPABASE_SERVICE_ROLE_KEY`, and that key belongs only on the production Pages environment.
+- `site/config.js` in git stays the anon-key placeholder. The service role key is never written into the repo. Setting Pages secrets and redeploying are separate, human-approved steps.
 
 ## Daily delta (GitHub Actions)
 

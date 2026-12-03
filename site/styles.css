@@ -34,3 +34,5 @@ footer { padding: 1rem 1.25rem; color: var(--muted); font-size: .8rem; }
 .links { display: flex; flex-direction: column; gap: .15rem; }
 .links a { white-space: nowrap; }
 .muted-cell { color: var(--muted); }
+#admin-signin-toggle { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+#admin-signin { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); max-width: 40rem; }

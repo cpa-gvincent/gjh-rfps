@@ -25,5 +25,18 @@ if (!/sources\?select=/.test(read('app.js'))) fail.push('app.js: Sources view mu
 if (/password|passwd|\bPIN\s*:/i.test(read('app.js') + read('index.html') + read('config.js'))) fail.push('site: must not mention password/PIN values');
 if (!/Open listing/.test(read('app.js')) || !/Register \/ log in/.test(read('app.js'))) fail.push('app.js: Sources view needs Open listing and Register / log in links');
 if (!/parseAuthCallback/.test(read('app.js')) || !/token_hash/.test(read('auth-callback.js'))) fail.push('site: must handle invite/magic-link hash and token_hash callbacks');
+const appJs = read('app.js'); const index = read('index.html');
+if (!/Admin sign-in/.test(appJs) || !/Admin sign-in/.test(index)) fail.push('site: missing Admin sign-in');
+if (!/\/api\/me/.test(appJs) || !/apiViewer/.test(appJs)) fail.push('app.js: viewer API (/api/me, apiViewer) missing');
+if (!/id="admin-signin-toggle"/.test(index) || !/id="admin-signin"/.test(index)) fail.push('index.html: admin sign-in control missing');
+if (!/admin-signin-toggle/.test(appJs) || !/getElementById\('admin-signin'\)|\$\('admin-signin'\)/.test(appJs)) fail.push('app.js: admin sign-in control missing');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+for (const rel of ['functions/api/[[path]].js', 'lib/viewer-api.mjs']) {
+  const full = path.join(root, rel);
+  if (!fs.existsSync(full)) { fail.push('missing ' + rel); continue; }
+  const src = fs.readFileSync(full, 'utf8');
+  if (/sb_secret_/.test(src)) fail.push(rel + ': sb_secret_ key');
+  if (/eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/.test(src)) fail.push(rel + ': JWT-looking string');
+}
 if (fail.length) { console.error('check-site FAILED:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log('check-site ok');

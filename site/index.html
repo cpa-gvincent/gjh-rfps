@@ -26,10 +26,14 @@
     </section>
     <section id="login" hidden>
       <h2>Sign in</h2>
-      <p>Access is limited to approved GJH accounts. We email a one-time code or a sign-in link. Enter the code here, or click the link in the email.</p>
-      <form id="otp-request"><label>Work email <input type="email" name="email" required autocomplete="email"></label> <button>Send code</button></form>
-      <form id="otp-verify" hidden><label>Code <input name="token" inputmode="numeric" autocomplete="one-time-code" required></label> <button>Verify</button></form>
+      <p>Approved viewers open <a href="https://rfps.gjh-inc.com">https://rfps.gjh-inc.com</a> and complete the Cloudflare Access email check. Lists then load without a second sign-in.</p>
       <p id="login-msg" role="status"></p>
+      <p><button type="button" id="admin-signin-toggle" aria-expanded="false" aria-controls="admin-signin">Admin sign-in</button></p>
+      <div id="admin-signin" hidden>
+        <p>Administrators can request a one-time code or use the link in the email.</p>
+        <form id="otp-request"><label>Work email <input type="email" name="email" required autocomplete="email"></label> <button>Send code</button></form>
+        <form id="otp-verify" hidden><label>Code <input name="token" inputmode="numeric" autocomplete="one-time-code" required></label> <button>Verify</button></form>
+      </div>
     </section>
     <section id="list" hidden>
       <div class="filters" id="opp-filters">

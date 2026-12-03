@@ -53,6 +53,10 @@ async function api(path) {
   if (!r.ok) throw new Error('load failed: ' + r.status); return r.json();
 }
 async function signedUrl(path) {   // short-lived link to a private object in rfp-docs (Storage RLS: allowlisted users only)
+  if (viewerMode) {
+    const j = await apiViewer('doc-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) });
+    return j.url;
+  }
   const s = session(); const bucket = C.docsBucket || 'rfp-docs';
   const r = await fetch(`${C.supabaseUrl}/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, { method: 'POST',
     headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 300 }) });
@@ -66,7 +70,10 @@ async function openDocs(r) {
   $('docs-body').replaceChildren(); $('details-body').replaceChildren();
   const id = encodeURIComponent(r.unique_id);
   try {
-    const [docs, details] = await Promise.all([
+    const [docs, details] = await Promise.all(viewerMode ? [
+      apiViewer(`documents?unique_id=${id}`),
+      apiViewer(`details?unique_id=${id}`),
+    ] : [
       api(`documents?select=id,category,filename,version,storage_provider,storage_path,source_url,fetched_at&unique_id=eq.${id}&order=category,filename,version.desc`),
       api(`opportunity_details?select=category,data,updated_at&unique_id=eq.${id}&order=category`)]);
     $('docs-msg').textContent = docs.length ? `${docs.length} document(s)` : 'No documents captured yet.';
@@ -87,10 +94,58 @@ async function openDocs(r) {
   } catch (e) { $('docs-msg').textContent = e.message; }
 }
 const configured = () => /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(C.supabaseUrl || '') && !/^REPLACE/.test(C.supabaseAnonKey || '') && (C.supabaseAnonKey || '').length > 20;
-function show() {
-  if (!configured()) { $('login').hidden = true; $('list').hidden = true; $('notconfigured').hidden = false; return; }
-  const s = session(); $('login').hidden = !!s; $('list').hidden = !s; $('who').textContent = s ? s.user?.email || '' : '';
-  if (s) load();
+let viewerMode = false;
+// Guests who already passed Cloudflare Access call /api/me, then the list endpoints, and skip OTP.
+// credentials: 'same-origin' sends the Access cookie automatically.
+async function apiViewer(path, opts = {}) {
+  const r = await fetch('/api/' + String(path).replace(/^\//, ''), {
+    method: opts.method || 'GET', headers: opts.headers, body: opts.body, credentials: 'same-origin',
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error(j.error || (r.status === 401 ? 'Sign-in required' : 'load failed: ' + r.status));
+    err.status = r.status;
+    if (r.status === 401) viewerMode = false;
+    throw err;
+  }
+  return j;
+}
+function viewerListPath() {
+  if (tab === 'sources') return 'sources';
+  if (tab === 'pipeline') return 'pipeline';
+  if (tab === 'projects') return 'projects';   // open view only; licenses honor Open only
+  return $('open-only').checked ? 'licenses' : 'licenses?open_only=0';
+}
+async function show() {
+  viewerMode = false;
+  const s = session();
+  if (s && configured()) {
+    $('notconfigured').hidden = true; $('login').hidden = true; $('list').hidden = false;
+    $('who').textContent = s.user?.email || '';
+    load();
+    return;
+  }
+  let viewerError = null;
+  try {
+    const me = await apiViewer('me');
+    if (me?.email) {
+      viewerMode = true;
+      $('notconfigured').hidden = true; $('login').hidden = true; $('list').hidden = false;
+      $('who').textContent = me.email;
+      load();
+      return;
+    }
+  } catch (err) { viewerError = err; }
+  const apiAnswered = viewerError && (viewerError.status === 401 || viewerError.status === 403 || viewerError.status === 503);
+  if (!configured() && !apiAnswered) {
+    $('login').hidden = true; $('list').hidden = true; $('notconfigured').hidden = false; $('who').textContent = '';
+    return;
+  }
+  $('notconfigured').hidden = true; $('login').hidden = false; $('list').hidden = true; $('who').textContent = '';
+  if (viewerError?.status === 403) {
+    const m = $('login-msg');
+    if (m && !m.textContent) m.textContent = viewerError.message;
+  }
 }
 function setTabUi() {
   const src = tab === 'sources';
@@ -99,16 +154,24 @@ function setTabUi() {
 async function load() {
   setTabUi();
   if (tab === 'sources') return loadSources();
-  const t = COLS[tab]; const src = $('open-only').checked ? t.open : t.table;
-  const select = ['unique_id', 'link', ...(tab === 'pipeline' ? ['month_bucket'] : []), ...t.cols.map(([c]) => c)].join(',');
-  try { rows = await api(`${src}?select=${select}&order=${t.order}&limit=2000`); } catch (e) { $('count').textContent = e.message; rows = []; }
+  const t = COLS[tab];
+  try {
+    if (viewerMode) rows = await apiViewer(viewerListPath());
+    else {
+      const src = $('open-only').checked ? t.open : t.table;
+      const select = ['unique_id', 'link', ...(tab === 'pipeline' ? ['month_bucket'] : []), ...t.cols.map(([c]) => c)].join(',');
+      rows = await api(`${src}?select=${select}&order=${t.order}&limit=2000`);
+    }
+  } catch (e) { $('count').textContent = e.message; rows = []; }
   const partners = [...new Set(rows.map((r) => r.partner_id).filter(Boolean))].sort();
   const sel = $('partner'); const keep = sel.value; sel.replaceChildren(new Option('All', ''), ...partners.map((p) => new Option(p, p))); sel.value = partners.includes(keep) ? keep : '';
   render();
 }
 async function loadSources() {
   // rfps.sources is already selectable by allowlisted authenticated users (0001 policy read_sources + GRANT SELECT). credential_ref is a NAME only.
-  try { rows = await api(`sources?select=${SRC_SELECT}&order=name.asc&limit=5000`); } catch (e) { $('count').textContent = e.message; rows = []; }
+  try {
+    rows = viewerMode ? await apiViewer('sources') : await api(`sources?select=${SRC_SELECT}&order=name.asc&limit=5000`);
+  } catch (e) { $('count').textContent = e.message; rows = []; }
   fillSelect('src-platform', rows.map((r) => r.platform || r.type));
   fillSelect('src-health', rows.map((r) => r.health));
   render();
@@ -212,6 +275,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => {
     tab = b.dataset.tab; for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-pressed', String(x === b)); load();
+  });
+  const adminBtn = $('admin-signin-toggle');
+  adminBtn.setAttribute('aria-label', 'Admin sign-in');
+  adminBtn.addEventListener('click', () => {
+    const box = $('admin-signin');
+    box.hidden = !box.hidden;
+    adminBtn.setAttribute('aria-expanded', String(!box.hidden));
   });
   $('docs-close').addEventListener('click', () => { $('docs').hidden = true; });
   $('q').addEventListener('input', render); $('partner').addEventListener('change', render); $('open-only').addEventListener('change', load);

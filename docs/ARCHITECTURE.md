@@ -117,9 +117,9 @@ gjhtest already contains `public.RFP`, `customers`, `prices`, `products`, `profi
 - George signs in to BidPrime himself. No BidPrime password is stored anywhere.
 
 ## 6. Cloudflare app
-- Static `site/` on **Cloudflare Pages** (project `gjh-rfps`), vanilla JS, no Worker. `rfps.gjh-inc.com` carries no mail records, so a Pages custom domain (proxied CNAME) is enough.
+- Static `site/` on **Cloudflare Pages** (project `gjh-rfps`), vanilla JS. The only server entry is the Pages Function `functions/api/[[path]].js` (Access JWT, `VIEWER_EMAILS`, fixed SELECTs). `rfps.gjh-inc.com` carries no mail records, so a Pages custom domain (proxied CNAME) is enough.
 - Headers and CSP live in `site/_headers`. `connect-src` allows only `https://ocfumwfeqccdwoawqlmg.supabase.co`.
-- **Gate:** Cloudflare Access (Zero Trust, email OTP, allow george@ plus named users) in front of the hostname, **and** Supabase Auth email OTP (`create_user: false`) with the `app_users` allowlist. RLS is the real data boundary.
+- **Gate:** Approved viewers complete the Cloudflare Access email PIN. The Pages Function (`functions/api/[[path]].js`) checks the Access JWT and `VIEWER_EMAILS`, then runs fixed read-only SELECTs with the service key, which stays a production Pages secret. Guests do not get a second OTP. Admin/dev (george@) uses Supabase Auth email OTP (`create_user: false`) with the `app_users` allowlist; RLS is the boundary for that path.
 - **Views (phase 1):** Licenses and Projects tables with search, open-only and partner filters, a due-in-14-days highlight, and title links to the source. All values are rendered as text only.
 
 ## 7. Repo layout
@@ -142,7 +142,7 @@ tests/     synthetic fixtures only (+ PGlite SQL tests with a Supabase shim)
 |---|---|
 | `SUPABASE_URL` | Public, in `site/config.js`. |
 | `SUPABASE_ANON_KEY` (publishable) | Public by design; set in `site/config.js` at deploy. |
-| `SUPABASE_SERVICE_KEY` | **n8n credential, GitHub secret, local untracked env only.** |
+| `SUPABASE_SERVICE_KEY` / `SUPABASE_SERVICE_ROLE_KEY` | **n8n credential, GitHub secret, and the production Pages secret for `/api/*`. Local untracked env only. Never commit the value.** |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub secrets, for `supabase db push`. |
 | `OPB_STORE` | `json` (default) or `supabase`. |
 | `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` | Env only. The token needs Pages Edit; DNS Edit only for the one-time custom domain. |
