@@ -8,7 +8,7 @@ sources (Gmail portal alerts, BidPrime, SAM.gov, partner threads) → n8n (core/
 
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Pipeline internals: [docs/PIPELINE.md](docs/PIPELINE.md)
 - Operations: [docs/OPERATIONS.md](docs/OPERATIONS.md) · Security: [docs/SECURITY.md](docs/SECURITY.md) · Rollback: [docs/ROLLBACK.md](docs/ROLLBACK.md) · BidPrime: [docs/BIDPRIME.md](docs/BIDPRIME.md)
-- Agent rules: [AGENTS.md](AGENTS.md)
+- Agent rules and repo map: [AGENTS.md](AGENTS.md) · Current status: [docs/STATUS.md](docs/STATUS.md)
 
 ## Quick start
 ```bash
@@ -16,6 +16,7 @@ npm ci
 npm test                 # site checks, secret scan, unit + n8n + SQL (PGlite) tests
 npm run run:local        # local JSON store in data/ (gitignored)
 npm run db:seed:dry      # what would be loaded into Supabase
+# Site (site/): Licenses, Projects, Pipeline, Sources — see AGENTS.md
 ```
 
 ## Add a source or partner
