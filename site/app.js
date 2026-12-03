@@ -6,10 +6,24 @@ const COLS = {
   projects: { table: 'projects', open: 'v_projects_open', cols: [['last_activity', 'Last activity'], ['title', 'Title'], ['customer', 'Customer'], ['partner_id', 'Partner'], ['stage', 'Stage'], ['fit_score', 'Score'], ['status', 'Status']], order: 'last_activity.desc.nullslast' },
 };
 COLS.pipeline = { table: 'v_pipeline_6mo', open: 'v_pipeline_6mo', cols: [['due_date', 'Due'], ['title', 'Title'], ['org', 'Agency / customer'], ['track', 'Track'], ['priority', 'Priority'], ['next_action', 'Next action'], ['documents', 'Docs']], order: 'month_bucket.asc,priority.desc' };
+const SRC_SELECT = 'id,name,type,platform,state,health,last_checked,registration_required,registration_url,url,final_url,credential_ref,enabled,access,owner,health_reason';
 const CAT_LABEL = { solicitation: 'Solicitation', amendment: 'Amendments', q_and_a: 'Q&A', pricing: 'Pricing', specs_sow: 'Specs / SOW', forms_certs: 'Forms & certs', submission: 'Our submission', award: 'Award', correspondence: 'Correspondence', other: 'Other' };
 let tab = 'licenses'; let rows = [];
 const $ = (id) => document.getElementById(id);
 const session = () => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; } };
+const isHttps = (u) => /^https:\/\//.test(u || '');
+function extLink(href, text) { const a = document.createElement('a'); a.href = href; a.rel = 'noopener noreferrer'; a.target = '_blank'; a.textContent = text; return a; }
+function fmtTs(s) {
+  if (!s) return '';
+  const d = new Date(s); if (Number.isNaN(+d)) return String(s).slice(0, 16);
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(d);
+}
+function fillSelect(id, values) {
+  const sel = $(id); const keep = sel.value;
+  const opts = [...new Set(values.filter(Boolean))].sort();
+  sel.replaceChildren(new Option('All', ''), ...opts.map((v) => new Option(v, v)));
+  sel.value = opts.includes(keep) ? keep : '';
+}
 
 async function auth(path, body) {
   const r = await fetch(`${C.supabaseUrl}/auth/v1/${path}`, { method: 'POST', headers: { apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -61,7 +75,13 @@ function show() {
   const s = session(); $('login').hidden = !!s; $('list').hidden = !s; $('who').textContent = s ? s.user?.email || '' : '';
   if (s) load();
 }
+function setTabUi() {
+  const src = tab === 'sources';
+  $('opp-filters').hidden = src; $('src-filters').hidden = !src; $('src-help').hidden = !src;
+}
 async function load() {
+  setTabUi();
+  if (tab === 'sources') return loadSources();
   const t = COLS[tab]; const src = $('open-only').checked ? t.open : t.table;
   const select = ['unique_id', 'link', ...(tab === 'pipeline' ? ['month_bucket'] : []), ...t.cols.map(([c]) => c)].join(',');
   try { rows = await api(`${src}?select=${select}&order=${t.order}&limit=2000`); } catch (e) { $('count').textContent = e.message; rows = []; }
@@ -69,9 +89,27 @@ async function load() {
   const sel = $('partner'); const keep = sel.value; sel.replaceChildren(new Option('All', ''), ...partners.map((p) => new Option(p, p))); sel.value = partners.includes(keep) ? keep : '';
   render();
 }
-function headRow(t) { const hr = el('tr'); for (const [, label] of t.cols) hr.append(el('th', label)); hr.append(el('th', '')); return hr; }
+async function loadSources() {
+  // rfps.sources is already selectable by allowlisted authenticated users (0001 policy read_sources + GRANT SELECT). credential_ref is a NAME only.
+  try { rows = await api(`sources?select=${SRC_SELECT}&order=name.asc&limit=5000`); } catch (e) { $('count').textContent = e.message; rows = []; }
+  fillSelect('src-platform', rows.map((r) => r.platform || r.type));
+  fillSelect('src-health', rows.map((r) => r.health));
+  render();
+}
+function headRow(t) {
+  const hr = el('tr');
+  if (tab === 'sources') {
+    for (const label of ['Name', 'Platform', 'State', 'Health', 'Last checked', 'Registration', 'Open listing', 'Register / log in', 'Credential']) hr.append(el('th', label));
+    return hr;
+  }
+  for (const [, label] of t.cols) hr.append(el('th', label));
+  hr.append(el('th', 'Open'));
+  hr.append(el('th', ''));
+  return hr;
+}
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function render() {
+  if (tab === 'sources') return renderSources();
   const t = COLS[tab]; const q = $('q').value.trim().toLowerCase(); const p = $('partner').value;
   const vis = rows.filter((r) => (!p || r.partner_id === p) && (!q || t.cols.some(([c]) => String(r[c] ?? '').toLowerCase().includes(q))));
   $('grid').hidden = tab === 'pipeline'; $('pipeline').hidden = tab !== 'pipeline';
@@ -89,20 +127,59 @@ function render() {
   $('tbody').replaceChildren(...vis.map((r) => rowEl(t, r)));
   $('count').textContent = `${vis.length} of ${rows.length}`;
 }
+function renderSources() {
+  const q = $('src-q').value.trim().toLowerCase(); const plat = $('src-platform').value; const health = $('src-health').value;
+  const needReg = $('src-reg').checked; const enOnly = $('src-enabled').checked;
+  const vis = rows.filter((r) => {
+    if (enOnly && !r.enabled) return false;
+    if (needReg && !r.registration_required) return false;
+    if (health && r.health !== health) return false;
+    if (plat && (r.platform || r.type) !== plat) return false;
+    if (q) {
+      const blob = [r.name, r.platform, r.state, r.owner, r.type, r.access, r.credential_ref, r.url, r.final_url].join(' ').toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+  $('grid').hidden = false; $('pipeline').hidden = true;
+  $('thead').replaceChildren(headRow());
+  $('tbody').replaceChildren(...vis.map(sourceRow));
+  $('count').textContent = `${vis.length} of ${rows.length} sources`;
+}
+function sourceRow(r) {
+  const tr = document.createElement('tr');
+  tr.append(el('td', r.name || r.id));
+  tr.append(el('td', r.platform || r.type || ''));
+  tr.append(el('td', r.state || ''));
+  const hd = el('td'); const pill = el('span', r.health || (r.type && r.type !== 'scrape' ? r.type : '—'), r.health ? 'health health-' + r.health : 'muted-cell');
+  if (r.health_reason) pill.title = r.health_reason;
+  hd.append(pill); tr.append(hd);
+  tr.append(el('td', fmtTs(r.last_checked)));
+  tr.append(el('td', r.registration_required ? 'Yes' : 'No'));
+  const listTd = el('td'); const listing = isHttps(r.final_url) ? r.final_url : r.url;
+  if (isHttps(listing)) listTd.append(extLink(listing, 'Open listing')); else listTd.className = 'muted-cell';
+  tr.append(listTd);
+  const regTd = el('td');
+  if (isHttps(r.registration_url)) regTd.append(extLink(r.registration_url, 'Register / log in')); else { regTd.className = 'muted-cell'; regTd.textContent = r.registration_required ? 'See listing' : ''; }
+  tr.append(regTd);
+  tr.append(el('td', r.credential_ref || '', r.credential_ref ? '' : 'muted-cell'));   // name only, never a secret
+  return tr;
+}
 function rowEl(t, r) {
   const today = new Date().toISOString().slice(0, 10);
-  {
-    const tr = document.createElement('tr');
-    for (const [c] of t.cols) {
-      const td = document.createElement('td'); const v = r[c] ?? '';
-      if (c === 'title' && /^https:\/\//.test(r.link || '')) { const a = document.createElement('a'); a.href = r.link; a.rel = 'noopener noreferrer'; a.target = '_blank'; a.textContent = v; td.append(a); }
-      else td.textContent = v;
-      if (c === 'due_date' && v) { const days = (Date.parse(v) - Date.parse(today)) / 864e5; if (days >= 0 && days <= 14) td.className = 'soon'; }
-      tr.append(td);
-    }
-    const db = el('button', 'Documents', 'linkish'); db.type = 'button'; db.addEventListener('click', () => openDocs(r)); const td = el('td'); td.append(db); tr.append(td);
-    return tr;
+  const tr = document.createElement('tr');
+  for (const [c] of t.cols) {
+    const td = document.createElement('td'); const v = r[c] ?? '';
+    if (c === 'title' && isHttps(r.link)) td.append(extLink(r.link, v));
+    else td.textContent = v;
+    if (c === 'due_date' && v) { const days = (Date.parse(v) - Date.parse(today)) / 864e5; if (days >= 0 && days <= 14) td.className = 'soon'; }
+    tr.append(td);
   }
+  const openTd = el('td');
+  if (isHttps(r.link)) openTd.append(extLink(r.link, 'Open'));
+  tr.append(openTd);
+  const db = el('button', 'Documents', 'linkish'); db.type = 'button'; db.addEventListener('click', () => openDocs(r)); const td = el('td'); td.append(db); tr.append(td);
+  return tr;
 }
 let pendingEmail = '';
 document.addEventListener('DOMContentLoaded', () => {
@@ -121,5 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('docs-close').addEventListener('click', () => { $('docs').hidden = true; });
   $('q').addEventListener('input', render); $('partner').addEventListener('change', render); $('open-only').addEventListener('change', load);
+  $('src-q').addEventListener('input', render); $('src-platform').addEventListener('change', render);
+  $('src-health').addEventListener('change', render); $('src-reg').addEventListener('change', render); $('src-enabled').addEventListener('change', render);
   show();
 });

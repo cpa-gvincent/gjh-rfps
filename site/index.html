@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GJH RFPs — Licenses &amp; Projects</title>
+  <title>GJH RFPs — Licenses, Projects &amp; Sources</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/config.js" defer></script>
   <script src="/app.js" type="module"></script>
@@ -15,6 +15,7 @@
       <button type="button" data-tab="licenses" aria-pressed="true">Licenses</button>
       <button type="button" data-tab="projects" aria-pressed="false">Projects</button>
       <button type="button" data-tab="pipeline" aria-pressed="false">Pipeline (6 months)</button>
+      <button type="button" data-tab="sources" aria-pressed="false">Sources</button>
     </nav>
     <span id="who" class="who"></span>
   </header>
@@ -31,12 +32,20 @@
       <p id="login-msg" role="status"></p>
     </section>
     <section id="list" hidden>
-      <div class="filters">
+      <div class="filters" id="opp-filters">
         <label>Search <input id="q" type="search" placeholder="title, agency, customer"></label>
         <label><input id="open-only" type="checkbox" checked> Open only</label>
         <label>Partner <select id="partner"><option value="">All</option></select></label>
-        <span id="count" role="status"></span>
       </div>
+      <div class="filters" id="src-filters" hidden>
+        <label>Search <input id="src-q" type="search" placeholder="name, platform, state, owner"></label>
+        <label>Platform <select id="src-platform"><option value="">All</option></select></label>
+        <label>Health <select id="src-health"><option value="">All</option></select></label>
+        <label><input id="src-reg" type="checkbox"> Registration needed</label>
+        <label><input id="src-enabled" type="checkbox" checked> Enabled only</label>
+      </div>
+      <p id="src-help" class="help" hidden>Open listing is the public bid list. Register / log in is where you create or use a vendor account. The credential column is a name only; secrets are never stored here.</p>
+      <span id="count" role="status"></span>
       <table id="grid">
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>

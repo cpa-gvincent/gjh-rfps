@@ -20,5 +20,9 @@ const csp = (read('_headers').match(/Content-Security-Policy:\s*(.+)/) || [])[1]
 if (!csp.includes(`connect-src 'self' ${url}`)) fail.push('_headers: CSP connect-src must allow exactly the configured Supabase URL');
 if (/unsafe-inline|unsafe-eval/.test(csp.replace(/style-src[^;]*;/, ''))) fail.push('_headers: unsafe script policy');
 if (/\.innerHTML\s*=|insertAdjacentHTML|document\.write/.test(read('app.js'))) fail.push('app.js: HTML injection sink');
+if (!/data-tab="sources"/.test(read('index.html'))) fail.push('index.html: missing Sources tab');
+if (!/sources\?select=/.test(read('app.js'))) fail.push('app.js: Sources view must query rfps.sources');
+if (/password|passwd|\bPIN\s*:/i.test(read('app.js') + read('index.html') + read('config.js'))) fail.push('site: must not mention password/PIN values');
+if (!/Open listing/.test(read('app.js')) || !/Register \/ log in/.test(read('app.js'))) fail.push('app.js: Sources view needs Open listing and Register / log in links');
 if (fail.length) { console.error('check-site FAILED:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log('check-site ok');

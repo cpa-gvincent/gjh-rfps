@@ -146,5 +146,10 @@ test('0004: upsert_sites is idempotent, never inserts broken sites, enforces cre
   assert.equal((await db.query(`select consecutive_failures n from rfps.sources where id = 'site_a_test'`)).rows[0].n, 2);
   assert.equal((await db.query(`select fingerprint from rfps.sources where id = 'site_a_test'`)).rows[0].fingerprint, 'f2');   // kept when a check has none
   const g = await asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select count(*)::int n from rfps.v_source_health`)); assert.equal(g.rows[0].n, 2);
+  const siteCols = await asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select name, platform, state, health, last_checked, registration_required, registration_url, url, final_url, credential_ref, enabled from rfps.sources`));
+  assert.ok(siteCols.rows.length >= 2, 'allowlisted users can select the Sources-view columns from rfps.sources (0005 not required)');
+  const strangerSrc = await asRole('authenticated', { email: 'someone@example.test' }, () => db.query(`select count(*)::int n from rfps.sources`));
+  assert.equal(strangerSrc.rows[0].n, 0);
+
   await assert.rejects(asRole('authenticated', { email: 'george@gjh-inc.com' }, () => db.query(`select rfps.upsert_sites('[]'::jsonb)`)));
 });
