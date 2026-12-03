@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_cameroncountytx_gov",
+  "name": "Purchasing - Bids/RFP(Q) & Addms & Tabs",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.cameroncountytx.gov/purchasing-bids-rfpq-addms-tabs/",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Bids/RFP(Q) & Addms & Tabs",
+    "jurisdiction": {
+      "state": "TX",
+      "level": "County",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.cameroncountytx.gov/purchasing-bids-rfpq-addms-tabs/",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "bidnet"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through BidNet Direct",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.bidnetdirect.com/texas",
+      "https://www.bidnetdirect.com/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": "https://www.cameroncountytx.gov/feed/",
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.cameroncountytx.gov/purchasing-bids-rfpq-addms-tabs/"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.cameroncountytx.gov/purchasing-bids-rfpq-addms-tabs/",
+    "checked_at": "2026-12-02T19:23:11.521Z",
+    "fingerprint": "df9c49b89ee1bef374f5e22a7e142aad985b777a25d6057767fc102bf1b9d540"
+  }
+}

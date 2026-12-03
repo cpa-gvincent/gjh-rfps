@@ -1,0 +1,14 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "databricks",
+  "name": "Databricks",
+  "status": "stub",
+  "priority": 0.6,
+  "program": { "name": "Databricks Brickbuilder / Partner Network", "tier": "unknown", "portal": "https://partners.databricks.com" },
+  "tracks": ["project"],
+  "sender_domains": ["databricks.com", "mkt.databricks.com"],
+  "exclude_subject_re": "(newsletter|webinar|sorry we missed you|all hands|reminder)",
+  "project_signals": { "subject_re": "(co-?sell|opportunity|referral|deal registration|program change|terms and conditions|champions)", "body_re": "\\b(delivery experts|champions|pvs score|co-sell|opportunity)\\b" },
+  "api": { "name": "Partner portal (Salesforce PRM)", "verified": false },
+  "unknowns": ["Brickbuilder tier and PVS score", "Number of certified Champions/Delivery Experts at GJH", "Deal registration mail format"]
+}

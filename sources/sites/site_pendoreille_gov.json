@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_pendoreille_gov",
+  "name": "Solid Waste – Call for Bids",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.pendoreille.gov/public-works/page/solid-waste-call-bids",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Pend Oreille County",
+    "jurisdiction": {
+      "state": "WA",
+      "level": "County",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.pendoreille.gov/public-works/page/solid-waste-call-bids",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.pendoreille.gov/public-works/page/solid-waste-call-bids"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.pendoreille.gov/public-works/page/solid-waste-call-bids",
+    "checked_at": "2026-12-02T19:25:21.314Z",
+    "fingerprint": "e93f33c29b8911c06a98dc4ca646f98fccec7a61fe4ac36376ab09fb714aba97"
+  }
+}

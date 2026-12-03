@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "periscope_s2g",
+  "name": "Periscope S2G / BidSync",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Aggregator + local portals",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "s2g",
+  "match": {
+    "senders": [
+      "notify@periscopeholdings.com",
+      "@periscopeholdings.com"
+    ]
+  },
+  "uid": {
+    "prefix": "EML-"
+  },
+  "url": "https://app.bidsync.com",
+  "inventory": {
+    "dedup_key": "EML-<msgId>-<n> (titles only; no stable bid id in email)",
+    "optimal_intake_method": "Email digest -> keep as lead pointer (EML-<msgId>); optional login-scrape NOT recommended (fragile, credentials, ToS)",
+    "api_verification": "S2G requires login to see details",
+    "credentials_needed": "S2G login only if scraping (not recommended)"
+  }
+}

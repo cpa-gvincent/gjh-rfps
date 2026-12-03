@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_madisoncounty_ny_gov",
+  "name": "New York Bids, State Government Contracts & RFPs - Empire",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.bidnetdirect.com/new-york",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "New York Bids, State Government Contracts & RFPs",
+    "jurisdiction": {
+      "state": "NY",
+      "level": "County",
+      "basis": "name"
+    },
+    "platform": "bidnet",
+    "platform_name": "BidNet Direct",
+    "cms": "CivicPlus",
+    "original_url": "https://www.madisoncounty.ny.gov/1755/Bid-Opportunities",
+    "cross_host_redirect": true,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "login_required",
+    "access_basis": "password form on the listing page",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.bidnetdirect.com/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "form",
+    "credential_ref": "vault:gjh-portals",
+    "login_url": "https://www.bidnetdirect.com/new-york",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.bidnetdirect.com/new-york"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.bidnetdirect.com/new-york",
+    "http_status": 200,
+    "final_url": "https://www.bidnetdirect.com/new-york",
+    "checked_at": "2026-12-02T19:25:20.339Z",
+    "fingerprint": "b48fef1f981c29f926964dd5b5540db0b7a6a121686f476560c49215317f6c31"
+  }
+}

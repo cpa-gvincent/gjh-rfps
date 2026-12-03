@@ -1,0 +1,73 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "bidprime",
+  "name": "BidPrime saved-search / keyword alerts",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Aggregator",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "bidprime_alert",
+  "account": "consult@gjh-inc.com",
+  "mailboxes": [
+    "consult@gjh-inc.com",
+    "george@gjh-inc.com"
+  ],
+  "match": {
+    "senders": [
+      "alerts@bidprime.com",
+      "noreply@bidprime.com",
+      "no-reply@bidprime.com",
+      "notifications@bidprime.com",
+      "trial@bidprime.com",
+      "@bidprime.com",
+      "consult@gjh-inc.com"
+    ],
+    "subject_re": "(new (?:bid )?leads?|bid alert|saved search|matched bids?|keyword alert|new bids?|bidprime)",
+    "subject_exclude_re": "(overview|promo|webinar|accepted:|invitation:|renewal of your subscription|invoice|receipt|password)"
+  },
+  "uid": {
+    "template": "BP-{id}"
+  },
+  "url": "https://www.bidprime.com",
+  "notes": [
+    "Alerts are configured in the BidPrime account consult@gjh-inc.com and are delivered to that mailbox, which is NOT connected yet.",
+    "Works unchanged once either (a) consult@gjh-inc.com is added as a Gmail credential in n8n (mailbox list above), or (b) consult@ auto-forwards BidPrime mail to george@gjh-inc.com.",
+    "Forwarded copies arrive From: consult@gjh-inc.com; the exact-address sender (specificity 3) plus the subject_re beats the generic @gjh-inc.com internal source.",
+    "Sales/rep mail from @bidprime.com is excluded by subject_re/subject_exclude_re; parser additionally requires alert wording.",
+    "Parser is PROVISIONAL until the first real paid alert is captured (see docs/BIDPRIME.md)."
+  ],
+  "inventory": {
+    "dedup_key": "BP-<BidPrime bid id>; Sol# in Notes aliases with SAM-/portal rows",
+    "optimal_intake_method": "Phase 4a: saved-search email alerts (all plans). Phase 4b: Integrations Module webhook -> n8n (paid add-on, by application).",
+    "api_verification": "Integrations Module (API, webhooks, MCP, Zapier) documented at bidprime.com/features/integrations; not enabled on this account (unverified).",
+    "credentials_needed": "None for email alerts. Webhook secret only if the Integrations Module is approved. George signs in to BidPrime himself; no password is stored."
+  },
+  "auth": {
+    "method": "form",
+    "credential_ref": "vault:BidPrime consult@gjh-inc.com",
+    "login_url": "https://app.bidprime.com/login",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "email",
+    "fallback_modes": [
+      "export"
+    ],
+    "export": {
+      "format": "csv",
+      "how": "BidPrime saved search -> Export (manual or Integrations Module); drop file into the export intake"
+    },
+    "rate_limit": {
+      "per_minute": 0
+    }
+  },
+  "terms": {
+    "tos_url": "https://www.bidprime.com/terms-of-use/",
+    "automation": "alerts_only",
+    "reviewed_on": "2026-12-01",
+    "notes": "Use saved-search email alerts and sanctioned export/integrations only; no browser scraping of the BidPrime app."
+  }
+}

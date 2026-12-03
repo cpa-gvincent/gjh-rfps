@@ -1,0 +1,23 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "snowflake_partner",
+  "name": "Snowflake Partner Network",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "snowflake",
+  "category": "Partner",
+  "priority": 4,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "@snowflake.com"
+    ],
+    "from_gjh_subject_re": "\\bsnowflake\\b"
+  },
+  "uid": {
+    "template": "PRJ-SNOWFLAKE-{slug}"
+  },
+  "notes": "No partner mail seen in 60 days (stub)."
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_anokacountymn_gov",
+  "name": "Current Bids and Proposals",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.anokacountymn.gov/288/Current-Bids-and-Proposals",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "MN",
+      "level": "County",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.anokacountymn.gov/288/Current-Bids-and-Proposals",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "publicpurchase"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through Public Purchase",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.publicpurchase.com/gems/register/vendor/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.anokacountymn.gov/288/Current-Bids-and-Proposals"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.anokacountymn.gov/288/Current-Bids-and-Proposals",
+    "checked_at": "2026-12-02T19:23:30.180Z",
+    "fingerprint": "17c7059961bbf419c305d8c80ac9eeb4e4116c971a877c71cd2fb4937256d573"
+  }
+}

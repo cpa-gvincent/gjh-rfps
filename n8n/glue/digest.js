@@ -1,0 +1,20 @@
+// Node: "Build Digest HTML" (Code). Licenses due soon + new in 24h, open partner projects, partner signals.
+const L = $('Read Opportunities').all().map((i) => i.json).filter((r) => r && r.UniqueID);
+const P = $('Read Projects').all().map((i) => i.json).filter((r) => r && r.UniqueID);
+const lc = trackCfg('license').closed_statuses, pc = trackCfg('project').closed_statuses;
+const td = 'style="padding:4px 8px;border:1px solid #ddd;"';
+const a = (r) => r.Link ? '<a href="' + esc(r.Link) + '">' + esc(r.Title || r.UniqueID) + '</a>' : esc(r.Title || r.UniqueID);
+const table = (rows, cols) => '<table style="border-collapse:collapse"><tr>' + cols.map((c) => '<th ' + td + '>' + c + '</th>').join('') + '</tr>' + rows.map((r) => '<tr>' + cols.map((c) => '<td ' + td + '>' + (c === 'Title' ? a(r) : esc(r[c])) + '</td>').join('') + '</tr>').join('') + '</table>';
+const openL = L.filter((r) => !lc.includes(String(r.Status || '')));
+const due = openL.filter((r) => { const d = daysUntil(normDate(r.DueDate)); return d != null && d >= 0 && d <= 14; }).sort((x, y) => normDate(x.DueDate).localeCompare(normDate(y.DueDate)));
+const fresh = openL.filter((r) => Date.parse(r.LastChecked || 0) > Date.now() - 864e5 && /\(new\)|Added/i.test(r.Notes || '') || false);
+const openP = P.filter((r) => !pc.includes(String(r.Status || '')) && !['program_change', 'enablement'].includes(r.EngagementType));
+const sig = P.filter((r) => ['program_change', 'enablement'].includes(r.EngagementType) && Date.parse(r.LastChecked || 0) > Date.now() - 7 * 864e5);
+if (!due.length && !openP.length && !sig.length) return [];
+let h = '<div style="font-family:Arial,sans-serif;font-size:14px"><h2>Opportunity Pipeline — daily digest</h2>';
+h += '<h3>Licenses due in 14 days (' + due.length + ')</h3>' + table(due, ['DueDate', 'FitScore', 'Title', 'Agency', 'Status', 'PartnerStatus']);
+h += '<h3>Top open licenses</h3>' + table(openL.sort((x, y) => (Number(y.FitScore) || 0) - (Number(x.FitScore) || 0)).slice(0, 10), ['FitScore', 'Title', 'Agency', 'DueDate', 'Status']);
+h += '<h3>Partner projects (' + openP.length + ')</h3>' + table(openP.sort((x, y) => (Number(y.FitScore) || 0) - (Number(x.FitScore) || 0)), ['FitScore', 'Partner', 'Title', 'Customer', 'Stage', 'NextStep']);
+if (sig.length) h += '<h3>Partner program signals (7 days)</h3>' + table(sig, ['Partner', 'Title', 'EngagementType']);
+h += '</div>';
+return [{ json: { to: CONFIG.RECIPIENT, subject: '[Opp Pipeline] ' + due.length + ' license(s) due ≤14d, ' + openP.length + ' partner project(s)', html: h } }];

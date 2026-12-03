@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_providenceri_gov",
+  "name": "City of Providence Current Bids",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.providenceri.gov/purchasing/openrfpsummary/",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of Providence Current Bids",
+    "jurisdiction": {
+      "state": "RI",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.providenceri.gov/purchasing/openrfpsummary/",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "bidnet"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through BidNet Direct",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.bidnetdirect.com/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.providenceri.gov/purchasing/openrfpsummary/"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.providenceri.gov/purchasing/openrfpsummary/",
+    "checked_at": "2026-12-02T19:25:03.743Z",
+    "fingerprint": "bddad1eda05448aee12200b9aecb0d6401af436651e41a8bb4af3a48e93b70cf"
+  }
+}

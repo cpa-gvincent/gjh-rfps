@@ -1,0 +1,10 @@
+# Local placeholders only. Copy to .dev.vars / export in your shell; never commit real values.
+OPB_STORE=json
+SUPABASE_URL=https://ocfumwfeqccdwoawqlmg.supabase.co
+SUPABASE_SCHEMA=rfps
+SUPABASE_ANON_KEY=replace-with-anon-or-publishable-key
+SUPABASE_SERVICE_KEY=replace-in-local-secret-file-only
+CLOUDFLARE_ACCOUNT_ID=replace-from-secret-store
+CLOUDFLARE_API_TOKEN=replace-from-secret-store
+N8N_BASE_URL=https://automation.gjh-inc.com
+# n8n API key: keep in secrets/n8n_api_key (gitignored), never here

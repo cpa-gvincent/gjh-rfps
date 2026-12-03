@@ -1,0 +1,30 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "td_synnex",
+  "name": "TD SYNNEX (StreamOne)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Partner / distributor",
+  "priority": 2,
+  "intake": "email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "zoomus@tdsynnex.com",
+      "@tdsynnex.com"
+    ],
+    "subject_re": "(quote|deal reg|registration|rfq|rfp|renewal)"
+  },
+  "uid": {
+    "prefix": "EML-"
+  },
+  "url": "https://www.tdsynnex.com",
+  "inventory": {
+    "dedup_key": "EML-<msgId>",
+    "optimal_intake_method": "Email parsing of rep threads; marketing excluded",
+    "api_verification": "not researched",
+    "credentials_needed": "Portal login if scraping (not recommended)"
+  }
+}

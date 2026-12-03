@@ -1,0 +1,36 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "openai_partner",
+  "name": "OpenAI Partner Network",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "openai",
+  "category": "Partner",
+  "priority": 2,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "partnersupport@openai.com",
+      "openaipartnernetwork@openai.com",
+      "@sales.openai.com",
+      "@c-openai.com"
+    ],
+    "exclude_senders": [
+      "noreply@tm.openai.com"
+    ],
+    "include_from_gjh_to_domain": true,
+    "from_gjh_subject_re": "\\b(openai|chatgpt)\\b"
+  },
+  "uid": {
+    "template": "PRJ-OPENAI-{slug}"
+  },
+  "url": "https://partner.openai.com (OPN)",
+  "inventory": {
+    "dedup_key": "OPNDR-<slug>",
+    "optimal_intake_method": "Email parsing of deal-reg threads; manual portal",
+    "api_verification": "not researched",
+    "credentials_needed": "None"
+  }
+}

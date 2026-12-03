@@ -1,0 +1,97 @@
+{
+  "schema": "gjh.track.v1",
+  "id": "project",
+  "label": "Projects",
+  "description": "Services / partner projects: PoCs, implementations, partner-registered services, co-sell and referrals with Zoom, OpenAI, Anthropic, Omnissa, Databricks, Snowflake.",
+  "sheet_tab": "Projects",
+  "columns": [
+    "UniqueID",
+    "Title",
+    "Customer",
+    "Partner",
+    "EngagementType",
+    "Stage",
+    "Source",
+    "Link",
+    "FirstSeen",
+    "LastActivity",
+    "NextStep",
+    "DueDate",
+    "EstimatedValue",
+    "FitScore",
+    "Status",
+    "LastChecked",
+    "DriveLink",
+    "ClickUpTaskID",
+    "Notes",
+    "Track",
+    "PartnerRef",
+    "SourceID"
+  ],
+  "statuses": [
+    "Signal",
+    "Reviewed",
+    "Curated",
+    "Pursuing",
+    "Won",
+    "Lost",
+    "Closed"
+  ],
+  "closed_statuses": [
+    "Won",
+    "Lost",
+    "Closed"
+  ],
+  "stages": [
+    "Signal",
+    "Registered",
+    "Qualified",
+    "PoC",
+    "Proposal",
+    "Contracting",
+    "Delivery",
+    "Blocked",
+    "Declined"
+  ],
+  "engagement_types": [
+    "deal_registration",
+    "services_registration",
+    "poc",
+    "proposal",
+    "co_sell",
+    "referral",
+    "program_change",
+    "enablement"
+  ],
+  "thresholds": {
+    "curate": 65,
+    "review": 35
+  },
+  "auto_curate": false,
+  "clickup": {
+    "list_id": "1700460000002306",
+    "list_name": "Partner Projects",
+    "create_status": "Curated",
+    "url": "https://app.clickup.com/9011647054/v/l/li/1700460000002306"
+  },
+  "filters": {
+    "project_re": "\\b(proof of concept|poc|pilot|sandbox|implementation|integration|services registration|deal registration|deal reg|co-?sell|referral|statement of work|sow|proposal|engagement|migration|rollout|deployment|workshop for|customer opportunity|registered project|partner hub|opportunity)\\b",
+    "program_re": "\\b(partner program|tier requirement|terms and conditions|program change|incentives?|spiff?s?|rebates?|marketing fund|mdf|nfr|accreditation|enablement)\\b",
+    "exclude_re": "\\b(webinar|newsletter|register today|reminder:|recording for|sorry we missed you|job alert|is hiring|sign in to|new sign-in|security advisory|out of office|ooo|has joined your meeting|meeting assets|sent you a note)\\b",
+    "keep_program_signals": true
+  },
+  "scoring": {
+    "model": "project_v1",
+    "weights": {
+      "partner_priority": 20,
+      "engagement_stage": 20,
+      "customer_named": 15,
+      "value": 10,
+      "recency": 10,
+      "partner_engaged": 10,
+      "effort": 5,
+      "strategic_fit": 10
+    },
+    "program_signal_cap": 45
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "mybidmatch",
+  "name": "MyBidMatch (Norcal APEX)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Aggregator (federal, PTAC)",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "mybidmatch",
+  "match": {
+    "senders": [
+      "noreply@mybidmatch.com"
+    ]
+  },
+  "uid": {
+    "prefix": "MBM-"
+  },
+  "url": "https://www.mybidmatch.com",
+  "inventory": {
+    "dedup_key": "MBM-<hash(title)>; drop if Sol#/title already present from SAM",
+    "optimal_intake_method": "Email-alert parsing (titles only: '<class> -- <title>'); lowest priority once SAM API is live",
+    "api_verification": "n/a",
+    "credentials_needed": "None (APEX PTAC membership)"
+  }
+}

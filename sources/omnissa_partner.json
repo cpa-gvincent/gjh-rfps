@@ -1,0 +1,35 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "omnissa_partner",
+  "name": "Omnissa Partner (via Ingram Micro)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "project",
+  "partner": "omnissa",
+  "category": "Partner",
+  "priority": 3,
+  "intake": "partner_projects_intake",
+  "parser": "partner_thread",
+  "match": {
+    "senders": [
+      "donotreply@omnissa.com",
+      "@omnissa.com",
+      "@ingrammicro.com"
+    ],
+    "exclude_senders": [
+      "security@omnissa.com"
+    ],
+    "subject_exclude_re": "(SECURITY-ADVISORY)",
+    "from_gjh_subject_re": "\\b(omnissa|horizon vdi|workspace one)\\b"
+  },
+  "uid": {
+    "template": "PRJ-OMNISSA-{slug}"
+  },
+  "url": "https://partners.omnissa.com",
+  "inventory": {
+    "dedup_key": "EML-<msgId>",
+    "optimal_intake_method": "No intake (portal logins only). Watch for deal-reg mails: from:omnissa.com subject:(\"deal registration\" OR DRP)",
+    "api_verification": "not researched",
+    "credentials_needed": "None"
+  }
+}

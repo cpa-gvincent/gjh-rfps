@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "opengov",
+  "name": "OpenGov Procurement",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local vendor portal",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "opengov",
+  "match": {
+    "senders": [
+      "procurement-notifications@opengov.com",
+      "@opengov.com"
+    ]
+  },
+  "uid": {
+    "prefix": "OPENGOV-"
+  },
+  "url": "https://procurement.opengov.com",
+  "inventory": {
+    "dedup_key": "OPENGOV-<AGENCYSLUG>-<solNo> for addenda; OPENGOV-<AGENCYSLUG>-<hash(title)> for new",
+    "optimal_intake_method": "Email-alert parsing (title + tracked link; no due date in email -> resolve link redirect)",
+    "api_verification": "developer.opengov.com catalog: procurement records APIs require JWT bearer",
+    "credentials_needed": "None for alerts"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_snohomishcountywa_gov",
+  "name": "Bids/RFxs Opportunities - Purchasing",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://snohomishcountywa.gov/3706/Purchasing-Portal",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Purchasing",
+    "jurisdiction": {
+      "state": "WA",
+      "level": "County",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://snohomishcountywa.gov/378/Current-Bid-Opportunities",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "registration_recommended",
+    "access_basis": "agency offers a vendor list / registration",
+    "registration_required": true,
+    "registration_urls": [
+      "https://snohomishcountywa.gov/DocumentCenter/View/142330/Incomplete-Vendor-Registration---How-to-Complete-in-ProcureWare"
+    ],
+    "alerts": {
+      "notify_url": "https://snohomishcountywa.gov/3862/Subscribe-to-County-E-Newsletters",
+      "rss_url": "https://snohomishcountywa.gov/rss.aspx",
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://snohomishcountywa.gov/3706/Purchasing-Portal"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://snohomishcountywa.gov/3706/Purchasing-Portal",
+    "http_status": 200,
+    "final_url": "https://snohomishcountywa.gov/3706/Purchasing-Portal",
+    "checked_at": "2026-12-02T19:23:20.829Z",
+    "fingerprint": "4113a86f3634af0a7cf9e120d82e35dd3e9f71162089c75c202acacc3d88162f"
+  }
+}

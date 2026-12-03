@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "cuyahoga_boe",
+  "name": "Cuyahoga County BOE direct RFB",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local",
+  "priority": 1,
+  "intake": "portal_email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "boefiscalservices@cuyahogacounty.gov",
+      "@cuyahogacounty.gov"
+    ]
+  },
+  "uid": {
+    "prefix": "EML-"
+  },
+  "url": "https://procurement.cuyahogacounty.gov",
+  "inventory": {
+    "dedup_key": "EML-<msgId> or CUYAHOGA-RFB-<n>",
+    "optimal_intake_method": "Generic email parser (EML-<msgId>) with 'RFB #' pattern",
+    "api_verification": "n/a",
+    "credentials_needed": "None"
+  }
+}

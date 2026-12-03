@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "webs",
+  "name": "WEBS (Washington State)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "webs",
+  "match": {
+    "senders": [
+      "webscustomerservice@des.wa.gov",
+      "@des.wa.gov"
+    ]
+  },
+  "uid": {
+    "prefix": "WEBS-"
+  },
+  "url": "https://pr-webs-vendor.des.wa.gov",
+  "inventory": {
+    "dedup_key": "WEBS-<CustomerReferenceNumber>",
+    "optimal_intake_method": "Email-alert parsing (Title/Description/Estimated Value/Customer Reference Number/Close Date)",
+    "api_verification": "WEBS customer guide: search UI only",
+    "credentials_needed": "None for alerts"
+  }
+}

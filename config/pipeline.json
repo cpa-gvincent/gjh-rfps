@@ -1,0 +1,166 @@
+{
+  "schema": "gjh.pipeline-config.v1",
+  "owner": "george@gjh-inc.com",
+  "timezone": "America/Chicago",
+  "recipient": "george@gjh-inc.com",
+  "mailbox": "george@gjh-inc.com",
+  "tracks": [
+    "license",
+    "project"
+  ],
+  "n8n": {
+    "base_url": "https://automation.gjh-inc.com",
+    "api_key_file": "secrets/n8n_api_key",
+    "keep_inactive": true,
+    "name_prefix": "OPB - ",
+    "protected_workflow_ids": [
+      "QDt0kKqbcSmK3zFZ",
+      "jeyzJX9cWorM92fz"
+    ],
+    "protected_credential_ids": [
+      "tjxty1OCC374coov"
+    ],
+    "workflow_ids": {
+      "email_intake": "Rxx2LBwbhcEuUx45",
+      "sam_gov_monitor": "ODWXcnKoVws1ltrC",
+      "change_detection": "LWyLsrViJKHtLeTH",
+      "clickup_sync": "intZQY2JbiABPsYr",
+      "daily_digest": "pUXDg4pW50TxP4Le",
+      "portal_email_intake": "mJ9rwJvv4YxDXe4z",
+      "partner_projects_intake": "BpGC5isDVlBa9z1T"
+    }
+  },
+  "google": {
+    "spreadsheet_id": "PLACEHOLDER_GOOGLE_SHEET_ID",
+    "spreadsheet_name": "Opportunity Pipeline - Gov & Partner License Deals",
+    "drive_folder_id": "1AB1eOfAiOK2TW_hXKDSKhiZGy4nMJYYC",
+    "changelog_tab": "ChangeLog"
+  },
+  "clickup": {
+    "workspace_id": "9011647054",
+    "space_id": "90112388799",
+    "folder_id": "1700460000001826",
+    "custom_fields": {
+      "UniqueID": "b221eb39-5039-45da-8172-0bc31e5ef5b1",
+      "Agency": "b88bf886-2541-431f-b5f1-4e326f105963",
+      "Source": "9ae6edf9-cd4d-42e9-b149-9f668878000f",
+      "SolicitationLink": "2f455a1a-8ea9-4b9e-a2ed-49505a1bb90a",
+      "EstimatedValue": "d94f86d8-9664-4082-8b10-a71efb3955bd",
+      "FitScore": "a82c23d4-e5d2-4830-8e2a-4ec3e48d15c1",
+      "LicenseType": "76ad3d6f-137d-4a86-9d04-b5630566bc94",
+      "SheetRowLink": "8bd596a4-8255-4487-8fc0-a6bd8a06ea5e"
+    }
+  },
+  "global_filters": {
+    "always_drop_senders": [
+      "@rpsamregistrations.com",
+      "@samregistrationsplus.com",
+      "@govdirections.com",
+      "@caulkroute.com",
+      "@useoemmart.com",
+      "@mail.cleat.ai",
+      "@govtribe.com",
+      "@techbids.com",
+      "@linkedin.com",
+      "@substack.com",
+      "@medium.com",
+      "@beehiiv.com",
+      "@eventbrite.com",
+      "@on24event.com"
+    ],
+    "always_keep_senders": [
+      "@gjh-inc.com"
+    ]
+  },
+  "schedules": {
+    "email_intake": {
+      "every_minutes": 15
+    },
+    "portal_email_intake": {
+      "every_minutes": 30
+    },
+    "partner_projects_intake": {
+      "every_minutes": 60
+    },
+    "sam_gov_monitor": {
+      "cron": "0 6 * * *"
+    },
+    "change_detection": {
+      "cron": "30 6 * * *"
+    },
+    "clickup_sync": {
+      "every_minutes": 60
+    },
+    "daily_digest": {
+      "cron": "0 7 * * *"
+    }
+  },
+  "pipeline_6mo": {
+    "horizon_months": 6,
+    "urgency_bonus": [
+      {
+        "within_days": 14,
+        "bonus": 15
+      },
+      {
+        "within_days": 30,
+        "bonus": 10
+      },
+      {
+        "within_days": 60,
+        "bonus": 5
+      }
+    ],
+    "active_project_stages": [
+      "Registered",
+      "Qualified",
+      "Proposal",
+      "PoC",
+      "Negotiation"
+    ],
+    "include_undated_licenses_min_score": 40,
+    "next_action_rules": [
+      {
+        "uid_prefix": "ZOOM-DR-",
+        "status": [
+          "New"
+        ],
+        "text": "Confirm DR approval with Zoom partner team and customer timeline (close/expiry {due})"
+      }
+    ]
+  },
+  "documents": {
+    "storage_provider": "supabase",
+    "bucket": "rfp-docs",
+    "path_template": "{track}/{category}/{unique_id}/v{version}/{filename}",
+    "max_bytes": 52428800,
+    "alternative": {
+      "storage_provider": "r2",
+      "note": "Cloudflare R2; credentials only in n8n credentials / secrets dir"
+    }
+  },
+  "portal_identity": {
+    "email": "consult@gjh-inc.com",
+    "credential_ref": "vault:gjh-portals",
+    "platform_credentials": {
+      "planetbids": {
+        "credential_ref": "vault:planetbids-reqsgjh",
+        "identity_email": "reqsgjh@gmail.com",
+        "note": "ONE PlanetBids vendor login registered on every PlanetBids portal (same login on all). Stored only as the vault name; password and bid-signing PINs are never in the repo, DB, logs or reports."
+      }
+    },
+    "policy": "One GJH vendor identity for every portal that needs a login; a platform whose portals share one vendor login (PlanetBids) has its own credential name under platform_credentials, everything else uses credential_ref. Each site gets its own genuine vendor registration under this identity; no shared sessions, cookies or tokens; follow each site's terms. Only the NAME of the credential lives in the repo/DB.",
+    "future_actions_secrets": {
+      "secret_names": [
+        "PORTAL_LOGIN_USER",
+        "PORTAL_LOGIN_PASSWORD"
+      ]
+    }
+  },
+  "site_monitor": {
+    "concurrency": 4,
+    "host_delay_ms": 2000,
+    "timeout_ms": 15000,
+    "enabled": true
+  }
+}

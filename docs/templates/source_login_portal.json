@@ -1,0 +1,61 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "example_portal",
+  "name": "Example procurement portal (login)",
+  "type": "scrape",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "State/Local",
+  "priority": 3,
+  "intake": "portal_fetch",
+  "parser": "generic",
+  "uid": {
+    "template": "EXP-{id}"
+  },
+  "url": "https://portal.example.gov",
+  "auth": {
+    "method": "form",
+    "credential_ref": "vault:Example Portal vendor login",
+    "login_url": "https://portal.example.gov/login",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "browser",
+    "search_urls": [
+      "https://portal.example.gov/bids?status=open"
+    ],
+    "params": {
+      "keywords": "{track_keywords}"
+    },
+    "pagination": {
+      "type": "next_link",
+      "selector": "a[rel=next]",
+      "max_pages": 5
+    },
+    "rate_limit": {
+      "per_minute": 6
+    },
+    "list_selectors": {
+      "row": "table.bids tr",
+      "id": "td.bid-no",
+      "title": "td.title a",
+      "due": "td.due",
+      "link": "td.title a@href"
+    },
+    "document_selectors": {
+      "links": "a[href$='.pdf'], a.attachment",
+      "category_hints": {
+        "Addendum": "amendment",
+        "Q&A": "q_and_a",
+        "Price": "pricing"
+      }
+    }
+  },
+  "terms": {
+    "tos_url": "https://portal.example.gov/terms",
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Set automation=allowed only after reading the portal terms; the browser runner refuses otherwise."
+  }
+}

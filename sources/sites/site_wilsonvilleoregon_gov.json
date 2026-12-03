@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_wilsonvilleoregon_gov",
+  "name": "Bids and RFPs | City of Wilsonville Oregon",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.wilsonvilleoregon.gov/Bids.aspx",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of Wilsonville Oregon",
+    "jurisdiction": {
+      "state": "OR",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.wilsonvilleoregon.gov/rfps",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://www.wilsonvilleoregon.gov/list.aspx",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.wilsonvilleoregon.gov/Bids.aspx"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.wilsonvilleoregon.gov/Bids.aspx",
+    "http_status": 200,
+    "final_url": "https://www.wilsonvilleoregon.gov/Bids.aspx",
+    "checked_at": "2026-12-02T19:25:08.276Z",
+    "fingerprint": "d8fa23a3e93675fe57859b5fa782996675d8768b0973a96096e8f4604567d041"
+  }
+}

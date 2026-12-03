@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_grovecityohio_gov",
+  "name": "Bids | Request for Proposals | Grove City, OH",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.grovecityohio.gov/349/Bids-Request-for-Proposals",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Grove City",
+    "jurisdiction": {
+      "state": "OH",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.grovecityohio.gov/349/Bids-Request-for-Proposals",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.grovecityohio.gov/349/Bids-Request-for-Proposals"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.grovecityohio.gov/349/Bids-Request-for-Proposals",
+    "checked_at": "2026-12-02T19:24:46.358Z",
+    "fingerprint": "40d7c76cb86b052e3ad1d3f402db9387c911d966a67b71160659be90d202f096"
+  }
+}

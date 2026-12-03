@@ -1,0 +1,18 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "anthropic",
+  "name": "Anthropic",
+  "status": "active",
+  "priority": 0.8,
+  "program": { "name": "Claude Partner Network", "tier": "Registered", "portal": "https://partners.anthropic.com (Partner Hub)" },
+  "tracks": ["project"],
+  "sender_domains": ["anthropic.com", "mail.anthropic.com"],
+  "exclude_senders": ["no-reply@mail.anthropic.com"],
+  "project_signals": {
+    "subject_re": "(services registration|sandbox|poc|demo|partner network|registered|referrals?|claude.*(proposal|partner))",
+    "body_re": "\\b(services registration|partner hub|project [A-Z0-9]{8,}|sandbox credits|proof of concept|co-sell)\\b"
+  },
+  "deal_registration": { "uid_template": "CPN-{project_id}", "number_re": "Project ([A-Z0-9]{10,14})" },
+  "api": { "name": null, "verified": false, "note": "No public partner API; Partner Hub is login-only." },
+  "unknowns": ["Path to Preferred tier", "Whether services registration can be resubmitted once customer has own org"]
+}

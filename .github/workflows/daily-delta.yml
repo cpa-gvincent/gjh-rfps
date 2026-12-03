@@ -1,0 +1,59 @@
+name: daily-delta
+
+# Daily RFP delta: mailboxes + API sources since the last cursor -> Supabase (rfps schema) + Storage (rfp-docs).
+# 12:00 UTC = 06:00 America/Chicago (CST, winter) / 07:00 CDT (summer). Secrets: docs/OPERATIONS.md#github-actions-secrets
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (fetch + compute, write nothing, spend no SAM.gov budget)'
+        type: boolean
+        default: true
+      only:
+        description: 'Optional comma-separated targets, e.g. mailbox:george,source:sam_gov'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gjh-rfps-daily-delta
+  cancel-in-progress: false
+
+jobs:
+  delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Run delta
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN_GEORGE: ${{ secrets.GMAIL_REFRESH_TOKEN_GEORGE }}
+          GMAIL_REFRESH_TOKEN_CONSULT: ${{ secrets.GMAIL_REFRESH_TOKEN_CONSULT }}
+          GMAIL_REFRESH_TOKEN_PROJ: ${{ secrets.GMAIL_REFRESH_TOKEN_PROJ }}
+          GMAIL_REFRESH_TOKEN_REQSGJH: ${{ secrets.GMAIL_REFRESH_TOKEN_REQSGJH }}
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+          ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || '' }}
+        run: |
+          args=()
+          if [ -n "$DRY_RUN" ]; then args+=(--dry-run); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          node scripts/run-delta.mjs "${args[@]}"

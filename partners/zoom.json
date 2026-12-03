@@ -1,0 +1,35 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "zoom",
+  "name": "Zoom",
+  "status": "active",
+  "priority": 1.0,
+  "program": { "name": "Zoom Partner Network (ZoomUp)", "tier": "Silver", "partner_name": "GJH INC", "portal": "https://partner.zoom.us", "distributors": ["TD SYNNEX", "Carahsoft"] },
+  "tracks": ["license", "project"],
+  "sender_domains": ["zoom.us", "zoom.com"],
+  "license_signals": {
+    "subject_re": "(deal registration|deal reg|RFP Pending|DR-\\d{5,})",
+    "products_re": "\\b(zoom (?:phone|contact center|workplace|rooms|webinars?|events|virtual agent|revenue accelerator)|zcc|zva|zoom one)\\b"
+  },
+  "project_signals": {
+    "subject_re": "(solutions engineer|technical setup|co-?sell|joint|customer opportunity|incentives|marketing fund|nfr)",
+    "body_re": "\\b(implementation|migration|deployment|contact center rollout|poc|pilot)\\b"
+  },
+  "deal_registration": {
+    "uid_template": "ZOOM-DR-{dr_number}",
+    "legacy_uid_prefixes": ["ZOOMDR-"],
+    "number_re": "DR-(\\d{5,})",
+    "status_map": {
+      "Zoom Deal Registration Submitted": "Submitted",
+      "currently being reviewed": "Under Review",
+      "has been Returned": "Returned",
+      "Deal Reg Denial": "Denied",
+      "has been approved": "Approved",
+      "RFP Pending": "RFP Participant"
+    },
+    "expires_field": "Expiration Date",
+    "due_fields": ["RFP Due Date", "Expected Close Date"]
+  },
+  "api": { "name": "Zoom Partner APIs (deal registration)", "verified": false, "note": "Listed in portals_inventory as available to partners; needs Zoom partner API credentials from the CAM. Until then, email parsing of dealreg@zoom.us is the intake." },
+  "unknowns": ["Zoom Partner API access/credentials", "Which DRs are approved vs. RFP-participant only after Nov 3", "SPIF/rebate amounts for Silver"]
+}

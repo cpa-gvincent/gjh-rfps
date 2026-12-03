@@ -1,0 +1,29 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "commbuys",
+  "name": "COMMBUYS (Massachusetts)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "State",
+  "priority": 2,
+  "intake": "portal_email_intake",
+  "parser": "commbuys",
+  "match": {
+    "senders": [
+      "notifications@mail.commbuys.com",
+      "@commbuys.com"
+    ]
+  },
+  "uid": {
+    "prefix": "COMMBUYS-"
+  },
+  "url": "https://www.commbuys.com",
+  "inventory": {
+    "dedup_key": "COMMBUYS-<BD-yy-nnnn-ORG-ORG-nnnnnn>",
+    "optimal_intake_method": "Email-alert parsing (opening date, bid #, org in body); public search page as optional backfill",
+    "api_verification": "Public open-bids HTML search exists (advancedSearchBid.xhtml?openBids=true); no API",
+    "credentials_needed": "None for alerts"
+  }
+}

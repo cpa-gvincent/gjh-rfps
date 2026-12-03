@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_yamhillcounty_gov",
+  "name": "RFP / RFQ / ITB",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.yamhillcounty.gov/Bids.aspx",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Yamhill County",
+    "jurisdiction": {
+      "state": "OR",
+      "level": "County",
+      "basis": "override"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.yamhillcounty.gov/Bids.aspx",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://www.yamhillcounty.gov/list.aspx?Mode=Subscribe#bids",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.yamhillcounty.gov/Bids.aspx"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://www.yamhillcounty.gov/Bids.aspx",
+    "checked_at": "2026-12-02T19:25:06.677Z",
+    "fingerprint": "5c5dc52e6a0aca04e200493401d466fa988b3608ca63ca30e99cf05f23e3ccda"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "gjh.mailbox.v1",
+  "id": "george",
+  "address": "george@gjh-inc.com",
+  "provider": "gmail",
+  "status": "active",
+  "credential_ref": "n8n:Gmail account",
+  "query": "newer_than:2d",
+  "labels": [],
+  "feeds": {
+    "intakes": [
+      "email_intake",
+      "portal_email_intake",
+      "partner_projects_intake"
+    ],
+    "sources": []
+  },
+  "schedule": {
+    "every_minutes": 15
+  },
+  "n8n": {
+    "generate": false,
+    "served_by": [
+      "email_intake",
+      "portal_email_intake",
+      "partner_projects_intake"
+    ]
+  },
+  "notes": [
+    "Primary mailbox; already served by the three per-intake workflows, so no separate mailbox workflow is generated."
+  ],
+  "actions": {
+    "enabled": true,
+    "auth": "gmail_oauth_refresh",
+    "client_id_env": "GMAIL_CLIENT_ID",
+    "client_secret_env": "GMAIL_CLIENT_SECRET",
+    "refresh_token_env": "GMAIL_REFRESH_TOKEN_GEORGE",
+    "lookback_days_first_run": 3,
+    "max_messages": 200,
+    "download_attachments": true
+  }
+}

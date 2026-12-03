@@ -1,0 +1,13 @@
+{
+  "schema": "gjh.partner.v1",
+  "id": "snowflake",
+  "name": "Snowflake",
+  "status": "stub",
+  "priority": 0.5,
+  "program": { "name": "Snowflake Partner Network", "tier": "unknown (not enrolled per mailbox)", "portal": "https://www.snowflake.com/partners/" },
+  "tracks": ["project"],
+  "sender_domains": ["snowflake.com"],
+  "project_signals": { "subject_re": "(co-?sell|opportunity|referral|deal registration|partner)" },
+  "api": { "name": null, "verified": false },
+  "unknowns": ["Not enrolled? No partner mail in 60 days (only recruiter InMails)", "Enrollment route and tier"]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "gjh_internal",
+  "name": "GJH internal forwards (@gjh-inc.com)",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Internal",
+  "priority": 1,
+  "intake": "email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "@gjh-inc.com"
+    ],
+    "subject_re": "(rfq|rfp|rfi|solicitation|bid|quote request|renewal|licen[sc]e|deal reg)"
+  },
+  "uid": {
+    "prefix": "EML-"
+  }
+}

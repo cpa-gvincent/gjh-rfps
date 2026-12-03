@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_oceancitymd_gov",
+  "name": "Procurement RFP – Town of Ocean City, Maryland",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://oceancitymd.gov/oc/procurement-bids/",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Town of Ocean City, Maryland",
+    "jurisdiction": {
+      "state": "MD",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://oceancitymd.gov/oc/procurement-bids/",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": "https://public.govdelivery.com/accounts/MDOCEAN/subscriber/new?topic_id=MDOCEAN_2",
+      "rss_url": "https://oceancitymd.gov/oc/feed/",
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://oceancitymd.gov/oc/procurement-bids/"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "working",
+    "reason": "HTTP 200",
+    "http_status": 200,
+    "final_url": "https://oceancitymd.gov/oc/procurement-bids/",
+    "checked_at": "2026-12-02T19:23:50.796Z",
+    "fingerprint": "2aff53e07a2d88427340b90e9751e4973fc0a697140952e908bca8d3e87618e4"
+  }
+}

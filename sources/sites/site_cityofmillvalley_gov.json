@@ -1,0 +1,71 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_cityofmillvalley_gov",
+  "name": "Bids & RFPs | Mill Valley, CA",
+  "type": "scrape",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.cityofmillvalley.gov/772/Bids-RFPs",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "Mill Valley",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "name"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": "CivicPlus",
+    "original_url": "https://www.cityofmillvalley.gov/772/Bids-RFPs",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "public",
+    "access_basis": "listing page is public",
+    "registration_required": false,
+    "registration_urls": [],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.cityofmillvalley.gov/772/Bids-RFPs"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed. Needs a human/browser check (bot wall)."
+  },
+  "monitor": {
+    "health": "needs_browser_check",
+    "reason": "TLS chain or connection reset (often works in a real browser): ECONNRESET",
+    "http_status": null,
+    "final_url": null,
+    "checked_at": "2026-12-02T19:24:24.580Z",
+    "fingerprint": null
+  }
+}

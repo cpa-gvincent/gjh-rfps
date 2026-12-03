@@ -1,0 +1,38 @@
+{
+  "schema": "gjh.mailbox.v1",
+  "id": "consult",
+  "address": "consult@gjh-inc.com",
+  "provider": "gmail",
+  "status": "pending",
+  "credential_ref": "n8n:Gmail consult@gjh-inc.com",
+  "query": "newer_than:2d",
+  "labels": [],
+  "feeds": {
+    "intakes": [
+      "portal_email_intake"
+    ],
+    "sources": [
+      "bidprime"
+    ]
+  },
+  "schedule": {
+    "every_minutes": 30
+  },
+  "n8n": {
+    "generate": true
+  },
+  "notes": [
+    "BidPrime account mailbox (saved-search alerts).",
+    "Pending: George adds a Gmail OAuth2 credential named exactly 'Gmail consult@gjh-inc.com' in n8n, or sets consult@ to auto-forward BidPrime mail to george@."
+  ],
+  "actions": {
+    "enabled": true,
+    "auth": "gmail_oauth_refresh",
+    "client_id_env": "GMAIL_CLIENT_ID",
+    "client_secret_env": "GMAIL_CLIENT_SECRET",
+    "refresh_token_env": "GMAIL_REFRESH_TOKEN_CONSULT",
+    "lookback_days_first_run": 3,
+    "max_messages": 200,
+    "download_attachments": true
+  }
+}

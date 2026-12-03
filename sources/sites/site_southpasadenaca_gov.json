@@ -1,0 +1,75 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_southpasadenaca_gov",
+  "name": "Proposals/Bids - City of South Pasadena",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Municipal",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.southpasadenaca.gov/How-Do-I/Request/Contracting-Opportunities",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": "City of South Pasadena",
+    "jurisdiction": {
+      "state": "CA",
+      "level": "Municipal",
+      "basis": "host-suffix"
+    },
+    "platform": null,
+    "platform_name": "Agency website",
+    "cms": null,
+    "original_url": "https://www.southpasadenaca.gov/How-Do-I/Request/ProposalsBids",
+    "cross_host_redirect": false,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [
+      "planetbids"
+    ],
+    "access": "registration_recommended",
+    "access_basis": "bids are published through PlanetBids",
+    "registration_required": true,
+    "registration_urls": [
+      "https://vendors.planetbids.com/"
+    ],
+    "alerts": {
+      "notify_url": "https://www.southpasadenaca.gov/Your-Government/Department-Service-Areas/City-Managers-Office/Communications-and-Outreach/Sign-up-for-City-Newsletter",
+      "rss_url": null,
+      "email_alerts_available": true
+    }
+  },
+  "auth": {
+    "method": "none"
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.southpasadenaca.gov/How-Do-I/Request/Contracting-Opportunities"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.southpasadenaca.gov/How-Do-I/Request/Contracting-Opportunities",
+    "http_status": 200,
+    "final_url": "https://www.southpasadenaca.gov/How-Do-I/Request/Contracting-Opportunities",
+    "checked_at": "2026-12-02T19:24:08.400Z",
+    "fingerprint": "74a85ecea97ff5e367ae00d4b283f8543d388a9915716ed48a5cb71f25240588"
+  }
+}

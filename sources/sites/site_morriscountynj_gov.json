@@ -1,0 +1,76 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "site_morriscountynj_gov",
+  "name": "New Jersey government bids & RFPs",
+  "type": "scrape",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "County",
+  "priority": 3,
+  "intake": "site_monitor",
+  "parser": "none",
+  "url": "https://www.bidnetdirect.com/new-jersey",
+  "generated_by": "scripts/import-site-sheets.mjs",
+  "site": {
+    "owner": null,
+    "jurisdiction": {
+      "state": "NJ",
+      "level": "County",
+      "basis": "name"
+    },
+    "platform": "bidnet",
+    "platform_name": "BidNet Direct",
+    "cms": null,
+    "original_url": "https://www.morriscountynj.gov/Departments/Purchasing/Join-Our-Vendor-List",
+    "cross_host_redirect": true,
+    "source_sheet": "185R12pt+sheet2_1",
+    "same_host_count": 1,
+    "kind": "bid_listing",
+    "portals_linked": [],
+    "access": "login_required",
+    "access_basis": "password form on the listing page",
+    "registration_required": true,
+    "registration_urls": [
+      "https://www.bidnetdirect.com/register"
+    ],
+    "alerts": {
+      "notify_url": null,
+      "rss_url": null,
+      "email_alerts_available": false
+    }
+  },
+  "auth": {
+    "method": "form",
+    "credential_ref": "vault:gjh-portals",
+    "login_url": "https://www.bidnetdirect.com/new-jersey",
+    "mfa": false
+  },
+  "fetch": {
+    "mode": "page",
+    "search_urls": [
+      "https://www.bidnetdirect.com/new-jersey"
+    ],
+    "rate_limit": {
+      "per_minute": 1
+    },
+    "monitor": {
+      "fingerprint": true,
+      "health": true
+    }
+  },
+  "terms": {
+    "tos_url": null,
+    "automation": "unknown",
+    "reviewed_on": "",
+    "notes": "Daily health + fingerprint check is one polite GET of a public page (robots.txt respected). Extracting opportunities or logging in is not enabled until terms are reviewed."
+  },
+  "monitor": {
+    "health": "redirected",
+    "reason": "redirected to https://www.bidnetdirect.com/new-jersey",
+    "http_status": 200,
+    "final_url": "https://www.bidnetdirect.com/new-jersey",
+    "checked_at": "2026-12-02T19:23:23.275Z",
+    "fingerprint": "e4f36bf0b8fa428dfdd602d4944bdccfccab2a5cb9516edc6b6fbe14998cea9a"
+  }
+}

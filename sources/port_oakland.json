@@ -1,0 +1,21 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "port_oakland",
+  "name": "Port of Oakland GovDelivery",
+  "type": "email_pattern",
+  "enabled": true,
+  "track": "license",
+  "partner": null,
+  "category": "Local",
+  "priority": 3,
+  "intake": "portal_email_intake",
+  "parser": "generic",
+  "match": {
+    "senders": [
+      "portofoakland@public.govdelivery.com"
+    ]
+  },
+  "uid": {
+    "prefix": "PORT-"
+  }
+}

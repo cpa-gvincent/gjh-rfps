@@ -1,0 +1,162 @@
+{
+  "schema": "gjh.track.v1",
+  "id": "license",
+  "label": "Licenses",
+  "description": "Government bids, renewals, resale and partner deal registrations for vanilla software licenses (Zoom, Adobe, Microsoft, Cisco ...).",
+  "sheet_tab": "Licenses",
+  "uid_prefixes_allowed": [
+    "PB-",
+    "SAM-",
+    "ZOOMDR-",
+    "ZOOM-DR-",
+    "BIDSPEED-",
+    "COMMBUYS-",
+    "WVOASIS-",
+    "MFMP-",
+    "EVA-",
+    "BONFIRE-",
+    "WEBS-",
+    "WI-",
+    "CTSOURCE-",
+    "POS-",
+    "CALEP-",
+    "OPENGOV-",
+    "INSTM-",
+    "MBM-",
+    "RAMP-",
+    "PORT-",
+    "CT-",
+    "BF-",
+    "CTA-",
+    "BP-",
+    "EML-"
+  ],
+  "columns": [
+    "UniqueID",
+    "Title",
+    "Agency",
+    "Source",
+    "Link",
+    "PostedDate",
+    "DueDate",
+    "EstimatedValue",
+    "NAICS_Keywords",
+    "SetAside_LicenseType",
+    "Status",
+    "FitScore",
+    "LastChecked",
+    "DriveLink",
+    "ClickUpTaskID",
+    "Notes",
+    "Track",
+    "Partner",
+    "PartnerRef",
+    "PartnerStatus",
+    "SourceID"
+  ],
+  "statuses": [
+    "New",
+    "Reviewed",
+    "Curated",
+    "Pursuing",
+    "Submitted",
+    "Won",
+    "Lost",
+    "NoBid",
+    "Closed"
+  ],
+  "closed_statuses": [
+    "Won",
+    "Lost",
+    "NoBid",
+    "Closed"
+  ],
+  "thresholds": {
+    "curate": 70,
+    "review": 40
+  },
+  "auto_curate": false,
+  "clickup": {
+    "list_id": "1700460000002288",
+    "list_name": "Curated Opportunities",
+    "create_status": "Curated"
+  },
+  "filters": {
+    "solicit_re": "\\b(rfq|rfp|rfi|ifb|request for (?:quote|quotation|quotations|proposals?|information)|solicitation|sources sought|presolicitation|combined synopsis|bids?|quote request|deal reg(?:istration)?|renewal quote|ebuy|brand name or equal|offers? due|quotes? due|response date|closing date)\\b",
+    "license_re": "\\b(licen[sc]es?|licensing|subscriptions?|renewals?|software|saas|support and maintenance|maintenance and support|term license|perpetual|named users?|user licenses?|seats?|enterprise agreement|true-?up|cloud|voip|ucaas|ccaas|contact center|telephony|phone system)\\b",
+    "strong_license_re": "\\b(licen[sc]es?|licensing|subscriptions?|renewals?|saas|term license|perpetual|deal registration)\\b",
+    "exclude_marketing_re": "\\b(webinar|register now|save the date|conference|summit|workshop|demo day|white ?paper|case study|podcast|newsletter|weekly digest|industry update|limited time|free trial|special offer|\\d+% off)\\b",
+    "exclude_award_re": "\\b(notice of award|award notice|awarded to|contract award|intent to award|bid tabulation|protest decision)\\b",
+    "exclude_scope_re": "\\b(construction|renovation|janitorial|landscap\\w+|roofing|hvac|paving|sewer|pavement|bridge|grant|swimming|chemicals|food service|security guard|curb ramps?|restroom|crane|furniture|uniforms|fuel)\\b",
+    "keep_non_license_from_portals": false
+  },
+  "eligibility": {
+    "our_brands": [
+      "Zoom"
+    ],
+    "known_agencies": [],
+    "our_setasides": [
+      "",
+      "SBA",
+      "SBP"
+    ],
+    "our_vehicles": [
+      "GSA",
+      "MAS",
+      "SEWP",
+      "NASPO",
+      "ITES"
+    ],
+    "naics_primary": [
+      "513210",
+      "511210",
+      "423430"
+    ],
+    "naics_secondary": [
+      "541519",
+      "541512",
+      "541511",
+      "517111",
+      "518210"
+    ],
+    "psc_license": [
+      "7A20",
+      "7A21",
+      "DA10",
+      "7E20",
+      "DE10"
+    ],
+    "our_brands_evidence": {
+      "Zoom": "ZoomUp Silver partner (ZAN 7052693971), active deal registrations"
+    },
+    "candidate_brands": [
+      "Adobe",
+      "Microsoft",
+      "Cisco",
+      "Red Hat",
+      "Commvault",
+      "Barracuda",
+      "Zoho",
+      "Omnissa",
+      "OpenAI",
+      "Anthropic",
+      "Databricks",
+      "Snowflake"
+    ]
+  },
+  "scoring": {
+    "model": "license_v1",
+    "weights": {
+      "license_match": 25,
+      "setaside_eligibility": 15,
+      "contract_vehicle": 15,
+      "value": 10,
+      "time_to_due": 10,
+      "buyer_relationship": 10,
+      "competition_brand": 10,
+      "effort": 5
+    },
+    "ineligible_cap": 39,
+    "partner_registered_bonus": 10
+  }
+}

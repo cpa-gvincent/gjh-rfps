@@ -1,0 +1,26 @@
+{
+  "schema": "gjh.source.v1",
+  "id": "njtransit_sbdbe",
+  "name": "NJ Transit / VTA outreach (construction)",
+  "type": "email_pattern",
+  "enabled": false,
+  "track": "license",
+  "partner": null,
+  "category": "Local transit",
+  "priority": 4,
+  "intake": "none",
+  "parser": "none",
+  "match": {
+    "senders": [
+      "njtransit@sbdbe.com"
+    ]
+  },
+  "notes": "Excluded: construction.",
+  "url": "https://www.sbdbe.com",
+  "inventory": {
+    "dedup_key": "NJT-<ifbNo> (if ever needed)",
+    "optimal_intake_method": "Ignore (construction); keep in EXCLUDED list",
+    "api_verification": "n/a",
+    "credentials_needed": "None"
+  }
+}
