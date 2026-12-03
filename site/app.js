@@ -1,4 +1,5 @@
 // Read-only list views over Supabase (PostgREST + Auth REST), no framework/bundler. Values are rendered as text (never innerHTML).
+import { parseAuthCallback, stripAuthCallbackUrl } from './auth-callback.js';
 const C = window.RFPS_CONFIG || {};
 const SESSION_KEY = 'rfps.session';
 const COLS = {
@@ -27,7 +28,23 @@ function fillSelect(id, values) {
 
 async function auth(path, body) {
   const r = await fetch(`${C.supabaseUrl}/auth/v1/${path}`, { method: 'POST', headers: { apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.msg || j.error_description || 'Sign-in failed'); return j;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = j.msg || j.error_description || j.message || (typeof j.error === 'string' ? j.error : '') || r.statusText || 'Sign-in failed';
+    throw new Error(msg);
+  }
+  return j;
+}
+async function consumeAuthCallback() {
+  const result = parseAuthCallback(window.location);
+  if (result.kind === 'none') return;
+  if (window.history?.replaceState) window.history.replaceState({}, document.title, stripAuthCallbackUrl(window.location.href));
+  if (result.kind === 'error') { const m = $('login-msg'); if (m) m.textContent = result.message; return; }
+  if (result.kind === 'session') { sessionStorage.setItem(SESSION_KEY, JSON.stringify(result.session)); return; }
+  if (result.kind === 'verify') {
+    try { const sess = await auth('verify', { type: result.type, token_hash: result.token_hash }); sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess)); }
+    catch (err) { const m = $('login-msg'); if (m) m.textContent = err.message; }
+  }
 }
 async function api(path) {
   const s = session(); if (!s) throw new Error('signed out');
@@ -182,10 +199,10 @@ function rowEl(t, r) {
   return tr;
 }
 let pendingEmail = '';
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   $('otp-request').addEventListener('submit', async (e) => {
     e.preventDefault(); pendingEmail = new FormData(e.target).get('email').trim().toLowerCase();
-    try { await auth('otp', { email: pendingEmail, create_user: false }); $('otp-verify').hidden = false; $('login-msg').textContent = 'Check your email for the code.'; }
+    try { await auth('otp', { email: pendingEmail, create_user: false }); $('otp-verify').hidden = false; $('login-msg').textContent = 'Check your email for the code, or click the link in the email.'; }
     catch (err) { $('login-msg').textContent = err.message; }
   });
   $('otp-verify').addEventListener('submit', async (e) => {
@@ -200,5 +217,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('q').addEventListener('input', render); $('partner').addEventListener('change', render); $('open-only').addEventListener('change', load);
   $('src-q').addEventListener('input', render); $('src-platform').addEventListener('change', render);
   $('src-health').addEventListener('change', render); $('src-reg').addEventListener('change', render); $('src-enabled').addEventListener('change', render);
+  await consumeAuthCallback();
   show();
 });

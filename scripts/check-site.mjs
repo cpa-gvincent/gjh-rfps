@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const fail = []; const read = (f) => fs.readFileSync(path.join(SITE, f), 'utf8');
-for (const f of ['index.html', 'app.js', 'config.js', 'styles.css', '_headers']) if (!fs.existsSync(path.join(SITE, f))) fail.push('missing site/' + f);
+for (const f of ['index.html', 'app.js', 'auth-callback.js', 'config.js', 'styles.css', '_headers']) if (!fs.existsSync(path.join(SITE, f))) fail.push('missing site/' + f);
 const all = fs.readdirSync(SITE).map((f) => [f, read(f)]);
 for (const [f, s] of all) {
   if (/service_role|sb_secret_|SUPABASE_SERVICE_KEY\s*[:=]/i.test(s) && f !== 'config.js') fail.push(`${f}: references a service/secret key`);
@@ -24,5 +24,6 @@ if (!/data-tab="sources"/.test(read('index.html'))) fail.push('index.html: missi
 if (!/sources\?select=/.test(read('app.js'))) fail.push('app.js: Sources view must query rfps.sources');
 if (/password|passwd|\bPIN\s*:/i.test(read('app.js') + read('index.html') + read('config.js'))) fail.push('site: must not mention password/PIN values');
 if (!/Open listing/.test(read('app.js')) || !/Register \/ log in/.test(read('app.js'))) fail.push('app.js: Sources view needs Open listing and Register / log in links');
+if (!/parseAuthCallback/.test(read('app.js')) || !/token_hash/.test(read('auth-callback.js'))) fail.push('site: must handle invite/magic-link hash and token_hash callbacks');
 if (fail.length) { console.error('check-site FAILED:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log('check-site ok');

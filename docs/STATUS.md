@@ -2,12 +2,12 @@
 
 Last updated 2026-12-03, afternoon, America/Chicago. Confirm live dashboard state before treating any apply as done; this file is the workstream's record, not a live query of gjhtest.
 
-## What works in the repo (local branch `feat/architecture-phase1`)
+## What works in the repo (`main`)
 
 - Parameter-centric registry: mailboxes, sources, partners, generated website monitors, 41 registered PlanetBids portals.
 - Shared `core/` pipeline plus `scripts/run-delta.mjs` and `.github/workflows/daily-delta.yml` (cron 12:00 UTC).
 - Additive Supabase migrations `0001`–`0004` (schema `rfps` only), validated on PGlite.
-- Static site in `site/`: Licenses, Projects, Pipeline (6 months), and **Sources** (reads `rfps.sources` with the anon key + a signed-in allowlisted user). Opportunities show an **Open** link to the solicitation. The Sources view shows name, platform, state, health, last checked (Chicago time), registration needed, Open listing, Register / log in, and the credential *name* only.
+- Static site in `site/`: Licenses, Projects, Pipeline (6 months), and **Sources** (reads `rfps.sources` with the anon key + a signed-in allowlisted user). Opportunities show an **Open** link to the solicitation. The Sources view shows name, platform, state, health, last checked (Chicago time), registration needed, Open listing, Register / log in, and the credential *name* only. Sign-in accepts a Supabase invite or magic-link callback (`#access_token=…` or `?token_hash=&type=`) as well as a typed one-time code; the login screen shows the real Auth error text.
 - Allowlisted users can already `SELECT` `rfps.sources` (policy `read_sources` in `0001`). No migration `0005` / `apply_07` was needed.
 
 ## What is (and is not) applied on gjhtest
@@ -34,13 +34,13 @@ Expected `rfps.sources` scrape totals, once the listed applies are in place:
 
 ## What still blocks “go to the site, register, get the RFPs”
 
-1. **Anon / publishable key** is still the placeholder in `site/config.js`. The live site shows “Not configured yet” and cannot call Supabase. Set the key at deploy time only (`scripts/check-site.mjs` rejects service-role-looking keys).
+1. **Anon / publishable key** is still the placeholder in the repo `site/config.js`. The already-deployed Pages site (https://gjh-rfps.pages.dev, and the Access-protected custom domain) has a publishable key set at deploy time — do not redeploy the placeholder over it (`scripts/check-site.mjs` rejects service-role-looking keys).
 2. **`apply_03`** if it is not yet on gjhtest — otherwise the Pipeline tab, documents drawer and daily-delta document writes will fail.
 3. **`apply_05`** if George wants the stricter directory (archives and single-notice pages disabled).
 4. **Schema `rfps` exposed** in Supabase Settings → API → Exposed schemas (needed for PostgREST, including the Sources view).
 5. **Auth:** email OTP on, public sign-ups off, `george@gjh-inc.com` (and any other named user) in `rfps.app_users`.
-6. **Push** this branch to `cpa-gvincent/gjh-rfps` and open a PR (there is currently no git remote).
-7. **Cloudflare Pages redeploy** of `site/` after the anon key is set (`/workspace/gjh-rfps-arch/redeploy-pages.sh` or `npm run deploy:pages`). Access policy already limits rfps.gjh-inc.com to george@.
+6. **Push** is done: work continues on `main` at `cpa-gvincent/gjh-rfps`.
+7. **Cloudflare Pages** is a direct upload (not auto-deployed from `main`). The live `site/` is still an older build (no Sources/Pipeline tabs, no invite-link sign-in). A manual redeploy of current `site/` is needed, with the existing publishable key kept in `config.js`. Access policy already limits rfps.gjh-inc.com to george@ — consult@ and jasmine@ also need to be allowed in Access, or they will be stopped before the site sign-in.
 8. **GitHub Actions secrets** for daily-delta (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, Gmail OAuth, `SAM_API_KEY`) — listed in `docs/OPERATIONS.md`.
 9. **consult@ mailbox / BidPrime forwarding** and the n8n credential **Supabase rfps (service)** (service key only, never in the site). n8n workflows stay inactive until George turns them on. Daily-delta in Actions is the primary scheduler.
 
