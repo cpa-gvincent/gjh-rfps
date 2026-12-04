@@ -59,7 +59,7 @@ Before activating: attach Gmail (george@ and, for BidPrime, consult@), ClickUp, 
 - BidPrime pointer rows (`BP-EML-…`): the alert format changed — capture a sample (sanitised) and update `PARSERS.bidprime_alert`.
 
 ## Cloudflare state (set up 2026-12-01, America/Chicago)
-- Pages project `gjh-rfps` (direct upload, production branch `main`), first deployment of `site/` from local branch `feat/architecture-phase1`. URL: https://gjh-rfps.pages.dev
+- Pages project `gjh-rfps` (direct upload, production branch `main`); deployments upload `site/` from the approved checkout. URL: https://gjh-rfps.pages.dev
 - Custom domain `rfps.gjh-inc.com` attached; proxied CNAME `rfps -> gjh-rfps.pages.dev` in zone gjh-inc.com. No other DNS records changed.
 - Access self-hosted application "GJH RFPs" on `rfps.gjh-inc.com`; one-time PIN login. Viewers who pass Access and are on `VIEWER_EMAILS` read lists through `/api/*` and do not get a second Supabase OTP. Admin/dev (george@) uses the collapsed Admin sign-in (Supabase OTP / magic link).
 - The `*.pages.dev` hostname is NOT behind Access. Do not give it the service key. The viewer API refuses to run without `SUPABASE_SERVICE_ROLE_KEY`, and that key belongs only on the production Pages environment.

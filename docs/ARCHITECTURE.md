@@ -1,14 +1,14 @@
-# gjh-rfps — Architecture (v0.2)
+# gjh-rfps — Architecture (v0.3)
 
-Status: phase 1 code in branch `feat/architecture-phase1`. **No migration applied, no Cloudflare change, no n8n change.**
+Status: repo is pushed on `main` at `cpa-gvincent/gjh-rfps`. Migrations `0001`–`0005` are in the repo and validated on PGlite; **live gjhtest apply state is unverified**. Phase 1 workspace design is in `docs/PHASE1_SPEC.md`; no `0006`+ migration has been applied live. No Cloudflare or n8n change is made by this document.
 Target: `https://rfps.gjh-inc.com`. Supabase project **gjhtest** (ref `ocfumwfeqccdwoawqlmg`, region ap-south-1). Times: America/Chicago.
 
 ## 0. Reference repos
-| Repo | Access on 2026-12-01 | Use |
+| Repo | Access on 2026-12-03 | Use |
 |---|---|---|
-| `cpa-gvincent/gjh-rfps` | Not visible to either GitHub connector (404). The Cursor GitHub App is granted only `Agentic-LanggraphCrash-course`. | Target repo. This branch is prepared locally and is pushed once access is granted. |
-| `GJH-INC/GJH_platform` | Not visible (404). The org listing shows `website`, `gjh-consulting-network`, `incwebsite` and `Demo`. | **Alignment pending.** See §12. |
-| `GJH-INC/gjh-consulting-network` | Readable. | Stand-in house style, mirrored below. |
+| `cpa-gvincent/gjh-rfps` | Local checkout and `origin`; `main` tracks `origin/main` at `7b4b13f`. | Target repo. Phase 1 work goes through PRs. |
+| `GJH-INC/GJH_platform` | Reviewed. Next.js/Supabase/Stripe starter. | Auth/UI reference only; not an RFP domain model. See §12. |
+| `GJH-INC/gjh-consulting-network` | Previously readable. | Stand-in house style, mirrored below. |
 
 House style mirrored from `gjh-consulting-network`:
 - Node >= 22 and ESM, with no framework or bundler. The site is a static `site/` folder; tests are plain `node:test` and `scripts/*.mjs` checks.
@@ -30,7 +30,7 @@ House style mirrored from `gjh-consulting-network`:
 flowchart LR
   subgraph Sources["Registry: sources/*.json, partners/*.json"]
     GM[Gmail george@gjh-inc.com]
-    CM[Gmail consult@gjh-inc.com<br/>BidPrime alerts - not connected yet]
+    CM[Gmail consult@gjh-inc.com<br/>BidPrime alerts - connected]
     SAM[SAM.gov API 1-2 calls/day]
     PO[Portal alerts]
     PA[Partner threads: Zoom, OpenAI, Anthropic, Omnissa, Databricks, Snowflake]
@@ -45,7 +45,7 @@ flowchart LR
   DB --> DG[n8n Digest + due-date alerts]
   DB -. optional, off .-> GS[Google Sheet mirror]
   U[George + allowlisted users] -->|Cloudflare Access| CF[Cloudflare Pages rfps.gjh-inc.com]
-  CF -->|anon key + user JWT, Accept-Profile: rfps, RLS| DB
+  CF -->|Access JWT + VIEWER_EMAILS, fixed SELECTs via Pages Function| DB
 ```
 
 ## 3. Supabase in an existing project (additive only)
@@ -67,9 +67,9 @@ gjhtest already contains `public.RFP`, `customers`, `prices`, `products`, `profi
     | description | agency or customer, plus notes |
 
   - `rfps.sync_public_rfp()` (service role only) upserts by `bid_no` into `public."RFP"` so existing RFP clients keep working. It never deletes and never touches other rows. The trigger that would run it after each ingest is **commented out** until George approves.
-  - One-time import from `public.RFP`: not needed today (0 rows). If rows appear before go-live, import them as `unique_id = 'RFP-' || id` with status `New` (planned 0003).
+  - One-time import from `public.RFP`: not needed today (0 rows). If rows appear before go-live, import them as `unique_id = 'RFP-' || id` with status `New`.
 
-**Schema `rfps`** (`supabase/migrations/0001_init.sql`):
+**Schema `rfps`** (`supabase/migrations/0001_init.sql`, extended by `0003`–`0005`):
 - Enums. Labels are identical to `config/tracks`:
   - `license_status`: New, Reviewed, Curated, Pursuing, Submitted, Won, Lost, NoBid, Closed
   - `project_status`: Signal, Reviewed, Curated, Pursuing, Won, Lost, Closed
@@ -92,24 +92,27 @@ gjhtest already contains `public.RFP`, `customers`, `prices`, `products`, `profi
   - `rfps.ingest_batch(run_id, track, rows, changes, scores)`: one transaction, upsert on `unique_id`, idempotent. It writes `change_log`, `scores` and `runs`. Human-owned fields win: status when `status_locked`, and `clickup_task_id` / `drive_link` once set.
   - `rfps.sync_registry(partners, sources)`.
   - `rfps.purge_raw(90)`: 90-day retention for raw email-derived payloads.
+- `0003_documents_pipeline.sql` adds `documents`, `opportunity_details`, `source_cursors`, `source_runs`, `opportunity_hashes`, `v_pipeline_6mo` and the guarded private `rfp-docs` bucket. It does not rewrite legacy documents.
+- `0004_source_sites.sql` adds website health/URL/fingerprint columns, `upsert_sites`, `record_source_health` and `v_source_health`.
+- `0005_viewer_view_grants.sql` grants `service_role` `SELECT` on `v_licenses_open`, `v_projects_open` and `v_pipeline_6mo`. It does not change RLS; there is no `apply_07`.
 
 ## 4. n8n -> Supabase write path
 - `lib/sinks/supabase_store.mjs` implements `OpportunityStore` (`load`, `saveAll`, `appendChanges`, `describe`). `COLUMN_MAP` maps sheet columns to rfps columns. It writes only via `rpc/ingest_batch`, in batches of 500, and pages reads with `Range`.
-- n8n (phase 2, not in this PR) will use HTTP Request nodes against the same RPC. The credential is "Supabase rfps (service)", a Header Auth holding `apikey` and `Authorization`. **The service/secret key exists only in n8n credentials and GitHub secrets.**
+- n8n (later, and inactive until George activates it) will use HTTP Request nodes against the same RPC. The credential is "Supabase rfps (service)", a Header Auth holding `apikey` and `Authorization`. **The service/secret key exists only in n8n credentials and GitHub secrets.**
 - Rollout: first a dry run, then dual-write (Sheet + Supabase), compare counts, and finally switch the Sheet mirror off. Workflows stay inactive until George activates them.
 
 ## 5. BidPrime (account consult@gjh-inc.com)
 | Route | Status |
 |---|---|
-| **Saved-search / keyword email alerts** (all plans) | **Phase 4a, implemented:** `sources/bidprime.json` plus `PARSERS.bidprime_alert`. |
+| **Saved-search / keyword email alerts** (all plans) | **Parser implemented; trial mailbox connected:** `sources/bidprime.json` plus `PARSERS.bidprime_alert`. Live loading needs separate approval. |
 | Integrations Module (API, webhooks, MCP, Zapier; paid add-on, by application) | Phase 4b, webhook -> n8n, if George applies. |
 | CSV export add-on | Backfill only. |
 | Scraping the logged-in UI | Rejected: their terms exclude bulk extraction, and it is fragile. |
 
 - **Senders:** `alerts@`, `noreply@`, `no-reply@`, `notifications@` and `trial@bidprime.com`, plus `@bidprime.com`. Matching is gated by the alert `subject_re`; rep and sales mail ("Overview", promos, invites) is excluded.
-- **Mailbox:** alerts land in **consult@gjh-inc.com, which is not connected**. The source works unchanged once either of these is done:
-  - (a) consult@ is added as a second Gmail credential in n8n (listed in `mailboxes`), or
-  - (b) consult@ auto-forwards BidPrime mail to george@. Forwarded copies come `From: consult@gjh-inc.com`; that exact-address match beats the generic `@gjh-inc.com` internal source.
+- **Mailbox:** alerts land in **consult@gjh-inc.com**, which is connected for this workstream. A Gmail connection was used to review the Free Trial alerts; the n8n credential and live scheduler remain separate activation steps.
+- **Trial review (reported, not a live pipeline load):** 19 alerts and 111 matched bids were reviewed; 51 unique leads / 65 listings yielded 8 license-fit leads. All 8 are staged, not loaded: Clearview AI/NY State Police, Hawaii private-investment research renewal, NH DHHS AI SDLC, Claude Enterprise/South Carolina, Let Grow/Texas DOT, DPUC Rhode Island, Culpeper County Virginia, and Neshoba County hospital data warehouse. The Hawaii renewal would be Closed.
+- **Plan:** Free Trial North America State & Local, 6:00 AM / 2:00 PM Central weekdays. API, MCP and CSV are quote-only; do not scrape.
 - **Parser** (provisional until a real paid alert is captured):
   1. Labelled lead blocks, one row each, with `UniqueID = BP-<bid id>` and `Sol#` in Notes, so a lead also seen on SAM.gov or a portal merges instead of duplicating.
   2. Else BidPrime lead links.
@@ -120,17 +123,17 @@ gjhtest already contains `public.RFP`, `customers`, `prices`, `products`, `profi
 - Static `site/` on **Cloudflare Pages** (project `gjh-rfps`), vanilla JS. The only server entry is the Pages Function `functions/api/[[path]].js` (Access JWT, `VIEWER_EMAILS`, fixed SELECTs). `rfps.gjh-inc.com` carries no mail records, so a Pages custom domain (proxied CNAME) is enough.
 - Headers and CSP live in `site/_headers`. `connect-src` allows only `https://ocfumwfeqccdwoawqlmg.supabase.co`.
 - **Gate:** Approved viewers complete the Cloudflare Access email PIN. The Pages Function (`functions/api/[[path]].js`) checks the Access JWT and `VIEWER_EMAILS`, then runs fixed read-only SELECTs with the service key, which stays a production Pages secret. Guests do not get a second OTP. Admin/dev (george@) uses Supabase Auth email OTP (`create_user: false`) with the `app_users` allowlist; RLS is the boundary for that path.
-- **Views (phase 1):** Licenses and Projects tables with search, open-only and partner filters, a due-in-14-days highlight, and title links to the source. All values are rendered as text only.
+- **Current site:** Licenses, Projects, Pipeline (6 months) and Sources, with search/filters, a due-in-14-days highlight, and title links to the source. All values are rendered as text only. Phase 1 workspace reads are not live yet.
 
 ## 7. Repo layout
 ```
 AGENTS.md README.md package.json .gitignore .dev.vars.example .github/workflows/ci.yml
-docs/      ARCHITECTURE OPERATIONS SECURITY ROLLBACK BIDPRIME PIPELINE (v2 pipeline internals)
+docs/      ARCHITECTURE OPERATIONS SECURITY ROLLBACK BIDPRIME PIPELINE STATUS PHASE1_SPEC
 config/ sources/ partners/      registry (parameters)
 core/                           n8n-portable logic (unchanged from v2 + bidprime_alert)
-lib/       core.mjs registry.mjs sinks/{index,supabase_store,clickup_plan,digest}.mjs
+lib/       core.mjs registry.mjs sinks/{index,supabase_store,clickup_plan,digest}.mjs viewer-api.mjs
 n8n/       build.py deploy.py glue/            (workflows/ and backups/ are generated, gitignored)
-supabase/  migrations/0001_init.sql 0002_rfp_compat.sql
+supabase/  migrations/0001_init.sql … 0005_viewer_view_grants.sql; planned 0006_opportunity_core.sql
 site/      index.html app.js config.js styles.css _headers
 cloudflare/wrangler.toml
 scripts/   run-local seed-supabase check-site scan-secrets export_xlsx ingest_mcp_messages
@@ -150,7 +153,7 @@ tests/     synthetic fixtures only (+ PGlite SQL tests with a Supabase shim)
 | SAM key, Gmail, ClickUp | n8n credentials. |
 
 ## 9. CI / CD
-- **CI:** `npm ci`, then `npm test` (site checks, secret scan, 57 unit, n8n and SQL tests on PGlite), then `python3 n8n/build.py`.
+- **CI:** `npm ci`, then `npm test` (site checks, secret scan, unit, n8n and SQL tests on PGlite), then `python3 n8n/build.py`.
 - **CD** (manual, human-approved), in order:
   1. `supabase db push`
   2. `npm run db:seed`
@@ -159,36 +162,38 @@ tests/     synthetic fixtures only (+ PGlite SQL tests with a Supabase shim)
   5. Verify.
 
 ## 10. Phases
-| Phase | Deliverable | Exit |
+| Phase | Deliverable | Status / exit |
 |---|---|---|
-| 1 (this PR) | Repo, registry and pipeline port, `rfps` schema + RLS + ingest RPC + RFP compat, Supabase store, seed script, site skeleton, CI | `npm test` green |
-| 2 | Apply migrations to gjhtest, expose `rfps`, seed 37 licenses and 9 projects, n8n HTTP nodes -> `ingest_batch` (inactive), dry run | Counts match; re-run produces no diff |
-| 3 | Pages deploy + Access + Supabase OTP on `rfps.gjh-inc.com` | George signs in; anon is blocked |
-| 4a/4b | BidPrime alerts live (consult@ connected or forwarded), then webhook if approved | `BP-` rows dedupe against SAM |
-| 5 | Status and notes edits (`set_status` RPC sets `status_locked`), ClickUp and digest from DB, optional Sheet mirror, enable RFP sync trigger if wanted | Edits logged in `change_log` |
-| 6 | Monitoring, backups, retention schedule (`purge_raw`), rollback drill | Runbooks done |
+| 1 | Repo, registry and pipeline port, `rfps` schema + RLS + ingest RPC + RFP compat, Supabase store, seed script, site skeleton, CI | In repo and pushed. `npm test` green. |
+| 2 | Apply migrations to gjhtest, expose `rfps`, seed licenses/projects, n8n HTTP nodes -> `ingest_batch` (inactive), dry run | Partially reported, **unverified**. The reported 37 licenses / 10 projects are not read back; older notes say 9 projects. |
+| 3 | Pages deploy + Access + Supabase OTP on `rfps.gjh-inc.com` | Deployed state and whether the viewer API is live are **unverified**. |
+| 4a/4b | BidPrime alerts live, then webhook if approved | Trial mailbox reviewed; 8 leads staged but not loaded. API/MCP/CSV are quote-only. |
+| 5 | Status and notes edits (`set_status` RPC sets `status_locked`), ClickUp and digest from DB, optional Sheet mirror, enable RFP sync trigger if wanted | Deferred. |
+| 6 | Monitoring, backups, retention schedule (`purge_raw`), rollback drill | Deferred. |
+| Workspace Phase 1 | Canonical opportunity/path model, read-only workspace, review/approval gates | Spec in `docs/PHASE1_SPEC.md`; `0006`+ not applied. Stop after PR 1 for review. |
 
 ## 11. Decisions (taken with recommendations; George may override)
-1. gjh-rfps holds the whole pipeline.
-2. Gate is Cloudflare Access plus Supabase Auth.
+1. gjh-rfps holds the whole pipeline and is authoritative for opportunities, paths, documents and decisions.
+2. Keystone is downstream after a human pursue/qualify decision; it never approves, registers, submits or writes directly to `rfps`.
 3. The Google Sheet is an optional mirror, off by default.
-4. Status edits are phase 5.
+4. Status edits are phase 5; legacy `status`, `status_locked`, `clickup_task_id` and `drive_link` stay human-owned.
 5. Raw payload retention is 90 days.
 6. Supabase uses the existing project gjhtest, schema `rfps`, additive only.
-7. BidPrime starts with email alerts.
+7. BidPrime starts with email alerts; no scraping.
+8. Static Cloudflare Pages remains the first-slice frontend.
+9. Canonical opportunities have stable public IDs, aliases and paths; two same-kind paths are allowed.
+10. Review and approval are against exact subject versions with four-eyes. Stale items stay visible in the review queue and block final approval, not review.
+11. `0006`+ migrations are additive; `WORKSPACE_MODE=legacy` remains the default and rollback is a flag change.
 
 Still open:
 - RFP sync trigger: on or off?
 - Who besides George goes on the allowlist?
 - Apply for the BidPrime Integrations Module?
 - Zoom Partner API credentials?
+- Who staffs reviewer and approver roles for four-eyes?
 
-## 12. GJH_platform alignment (pending access)
-Nothing here assumes GJH_platform internals. Once it is readable, check:
-- Framework: if it uses Next, Vite or Astro, move `site/` onto it; the data layer is plain `fetch` and portable.
-- Supabase conventions: schema naming, migration filename style (`NNNN_` vs timestamp), auth and `profiles` usage. gjhtest's `profiles`, `users` and `handle_new_user` suggest a Supabase starter, so we could reuse `public.profiles` for roles instead of `rfps.app_users`.
-- Cloudflare setup (Pages vs Workers, env naming) and CI actions versions.
-Any differences will be listed in a follow-up PR.
+## 12. GJH_platform alignment (reviewed)
+`GJH_platform` is a Next.js/Supabase/Stripe starter, not an RFP domain model. It is useful for auth and UI patterns. The static Cloudflare site is retained for the first slice; a later frontend move can reuse the plain-fetch data layer. gjhtest's `profiles`, `users` and `handle_new_user` remain untouched. Do not reuse `public.profiles` for `rfps` roles without a separate design and approval.
 
 ## 13. Parameter-centric intake v2: mailboxes, login sites, documents, 6-month pipeline (t18u)
 
@@ -229,7 +234,7 @@ flowchart LR
   | Mailbox | Status | Role |
   |---|---|---|
   | `george@gjh-inc.com` | active | Already served by the three existing intakes, so `generate: false`. |
-  | `consult@gjh-inc.com` | pending credential | BidPrime account mailbox. |
+  | `consult@gjh-inc.com` | connected for trial review | BidPrime account mailbox; n8n credential still separate. |
   | `proj@gjh-inc.com` | pending | Project / partner mail. |
   | `reqsgjh@gmail.com` | pending | RFP-sourcing alerts. |
 - `n8n/build.py` emits `n8n/workflows/mailbox_<id>.json` ("OPB - Mailbox Intake: <address>") for every mailbox with `generate: true`. Each one has a provider trigger (Gmail / IMAP / Outlook) carrying the credential **name**, a query derived from the sources it feeds, and one branch per track using the shared core.
@@ -295,9 +300,10 @@ Secrets come only from GitHub Actions secrets (see `docs/OPERATIONS.md#github-ac
 
 ### 13.6 What stays human-approved
 - Adding n8n credentials and activating mailbox / document workflows.
-- Applying `apply_03_documents_pipeline.sql`.
+- Applying `apply_03_documents_pipeline.sql` and any later migration, including `0006`+.
 - Creating the Storage bucket (included in 0003, guarded).
 - Redeploying the site.
+- Changing `WORKSPACE_MODE`, loading staged leads, or calling Keystone.
 - Any portal login automation; that requires `terms.automation: allowed`, recorded with the date it was reviewed.
 
 ### 13.7 Website directory and monitor (sheets → `sources/sites/` → `rfps.sources`)
