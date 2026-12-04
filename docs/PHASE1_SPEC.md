@@ -51,9 +51,9 @@ The workspace needs one durable record per real opportunity, while the legacy li
 
 ### 3.1 Public identifiers
 
-- Backfilled opportunities use `OPP-L-…` or `OPP-P-…` according to the source track.
+- Backfilled opportunities use `OPP-L-<stable suffix>` or `OPP-P-<stable suffix>` according to the source track; the suffix is uppercase alphanumeric and does not reuse the raw legacy key.
 - New opportunities use `OPP-<12 uppercase hex characters>`.
-- Backfilled paths use `PTH-L-…` or `PTH-P-…` according to the path kind.
+- Backfilled paths use `PTH-L-<stable suffix>` or `PTH-P-<stable suffix>` according to the path kind.
 - New paths use `PTH-<12 uppercase hex characters>`.
 - `public_id` is unique across all rows, including soft-deleted rows. It is immutable and is never reused.
 - Internal joins use UUID keys. Public IDs appear in URLs, exports and human discussion.
